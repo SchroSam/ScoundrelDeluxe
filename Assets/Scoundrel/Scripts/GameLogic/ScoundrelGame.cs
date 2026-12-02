@@ -55,7 +55,7 @@ public class ScoundrelGame : MonoBehaviour
     public int gold;
     private GameObject howToPlayCanvas;
     private bool rageUsed = false;
-    private bool weaponPickupAnimating = false;
+    private bool cardPickupAnimating = false;
     private int cardsToTake = 3;
     private GameObject endGreyOut;
     void Awake()
@@ -238,14 +238,14 @@ public class ScoundrelGame : MonoBehaviour
 
     public void CardSelected(CardOnObj cardO)
     {
-        if(weaponPickupAnimating)
+        if(cardPickupAnimating)
             return;
 
         if(player == Archetype.Warrior)
             rageButton.GetComponent<Button>().interactable = false;
 
-        GameObject weaponSlot = null;
-        Action equipWeapon = null;
+        GameObject pickupSlot = null;
+        Action onPickupComplete = null;
 
         // healing potions
         if(cardO.card.suit == Suit.Hearts && potionLimit > potsTakenThisRoom)
@@ -298,8 +298,8 @@ public class ScoundrelGame : MonoBehaviour
                     // equipping two initial weapons
                     if(elfWeaponsEquipped.Item2 == false)
                     {
-                        weaponSlot = weaponButton;
-                        equipWeapon = () =>
+                        pickupSlot = weaponButton;
+                        onPickupComplete = () =>
                         {
                             elfWeaponsEquipped = new Tuple<bool, bool>(false, true);
                             EquipPrimary(cardO);
@@ -308,8 +308,8 @@ public class ScoundrelGame : MonoBehaviour
 
                     else if(elfWeaponsEquipped.Item1 == false)
                     {
-                        weaponSlot = elfWeaponButton;
-                        equipWeapon = () =>
+                        pickupSlot = elfWeaponButton;
+                        onPickupComplete = () =>
                         {
                             elfWeaponsEquipped = new Tuple<bool, bool>(true, true);
                             EquipSecondary(cardO);
@@ -319,32 +319,34 @@ public class ScoundrelGame : MonoBehaviour
                     // selecting which to throw away based on which one is not the primary
                     else if (elfWeaponPrimary) // if the elf weapon is the primary
                     {
-                        weaponSlot = weaponButton;
-                        equipWeapon = () => EquipPrimary(cardO);
+                        pickupSlot = weaponButton;
+                        onPickupComplete = () => EquipPrimary(cardO);
                     }
 
                     else if (!elfWeaponPrimary) // if the elf weapon is not the primary
                     {
-                        weaponSlot = elfWeaponButton;
-                        equipWeapon = () => EquipSecondary(cardO);
+                        pickupSlot = elfWeaponButton;
+                        onPickupComplete = () => EquipSecondary(cardO);
                     }
                 }
                 else
                 {
-                    weaponSlot = weaponButton;
-                    equipWeapon = () => EquipPrimary(cardO);
+                    pickupSlot = weaponButton;
+                    onPickupComplete = () => EquipPrimary(cardO);
                 }
 
             }
             else // mana for the wizard
             {
-                wizardMana += cardO.card.value;
+                pickupSlot = spellSlot;
+                onPickupComplete = () =>
+                {
+                    wizardMana += cardO.card.value;
+                    if(wizardMana > wizardMaxMana)
+                        wizardMana = wizardMaxMana;
 
-                if(wizardMana > wizardMaxMana)
-                    wizardMana = wizardMaxMana;
-
-                spellSlot.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{wizardMana}M";
-
+                    spellSlot.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{wizardMana}M";
+                };
             }
         }
 
@@ -381,13 +383,13 @@ public class ScoundrelGame : MonoBehaviour
             
         }
 
-        if(equipWeapon != null)
+        if(onPickupComplete != null)
         {
-            weaponPickupAnimating = true;
-            AnimateWeaponPickup(cardO.gameObject, weaponSlot, () =>
+            cardPickupAnimating = true;
+            AnimateCardPickup(cardO.gameObject, pickupSlot, () =>
             {
-                equipWeapon();
-                weaponPickupAnimating = false;
+                onPickupComplete();
+                cardPickupAnimating = false;
                 CompleteCardSelection(cardO);
             });
             return;
@@ -948,20 +950,20 @@ public class ScoundrelGame : MonoBehaviour
         );
     }
 
-    private void AnimateWeaponPickup(GameObject weapon, GameObject weaponSlot, TweenCallback onComplete)
+    private void AnimateCardPickup(GameObject card, GameObject pickupSlot, TweenCallback onComplete)
     {
-        weapon.GetComponent<Button>().interactable = false;
-        weapon.GetComponent<Animator>().enabled = false;
+        card.GetComponent<Button>().interactable = false;
+        card.GetComponent<Animator>().enabled = false;
 
-        weapon.transform.SetAsLastSibling();
+        card.transform.SetAsLastSibling();
 
         Sequence sq = DOTween.Sequence();
 
-        sq.Append(weapon.transform.DOJump(weaponSlot.transform.position, 50f, 1, 0.5f)
+        sq.Append(card.transform.DOJump(pickupSlot.transform.position, 50f, 1, 0.5f)
             .SetEase(Ease.OutQuad));
-        sq.Join(weapon.transform.DOScale(0.6f, 0.5f)
+        sq.Join(card.transform.DOScale(0.6f, 0.5f)
             .SetEase(Ease.OutQuad));
-        sq.Join(weapon.GetComponent<Image>().DOColor(weaponSlot.GetComponent<WeaponButton>().isReadied == false ? Color.grey : Color.green, 0.5f))
+        sq.Join(card.GetComponent<Image>().DOColor(pickupSlot.GetComponent<WeaponButton>().isReadied == false ? Color.grey : Color.green, 0.5f))
             .SetEase(Ease.OutQuad);
         sq.OnComplete(onComplete);
     }

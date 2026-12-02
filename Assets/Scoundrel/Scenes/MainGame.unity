@@ -7291,6 +7291,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5932597450785298790, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -247.81
+      objectReference: {fileID: 0}
+    - target: {fileID: 6006444638828326775, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 53.17
+      objectReference: {fileID: 0}
     - target: {fileID: 6315585920403221164, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
       propertyPath: m_text
       value: 'Health: 20/20'

@@ -30,6 +30,7 @@ public class ScoundrelGame : MonoBehaviour
     public Slider healthBar;
     private TMP_Text damageText;
     private TMP_Text elfDamageText;
+    private readonly Dictionary<TMP_Text, Tween> weaponDamageTweens = new Dictionary<TMP_Text, Tween>();
     private GameObject weaponButton;
     private GameObject elfWeaponButton;
     private GameObject primaryWeaponToggle;
@@ -54,6 +55,7 @@ public class ScoundrelGame : MonoBehaviour
     public int gold;
     private GameObject howToPlayCanvas;
     private bool rageUsed = false;
+    private bool weaponPickupAnimating = false;
     private int cardsToTake = 3;
     private GameObject endGreyOut;
     void Awake()
@@ -221,7 +223,7 @@ public class ScoundrelGame : MonoBehaviour
         SetButtonActive(primaryWeaponToggle, false);
         primaryWeaponToggle.transform.GetChild(0).GetComponent<TMP_Text>().text = "Left is offhand";
         elfWeaponPrimary = false;
-        elfDamageText.text = "0";
+        AnimateWeaponDamageUI(elfDamageText, 0);
         elfDamageText.enabled = false;
 
         if(spellSlot == null)
@@ -236,8 +238,15 @@ public class ScoundrelGame : MonoBehaviour
 
     public void CardSelected(CardOnObj cardO)
     {
+        if(weaponPickupAnimating)
+            return;
+
         if(player == Archetype.Warrior)
             rageButton.GetComponent<Button>().interactable = false;
+
+        GameObject weaponSlot = null;
+        Action equipWeapon = null;
+
         // healing potions
         if(cardO.card.suit == Suit.Hearts && potionLimit > potsTakenThisRoom)
         {
@@ -289,25 +298,42 @@ public class ScoundrelGame : MonoBehaviour
                     // equipping two initial weapons
                     if(elfWeaponsEquipped.Item2 == false)
                     {
-                        elfWeaponsEquipped = new Tuple<bool, bool>(false, true);
-                        EquipPrimary(cardO);
+                        weaponSlot = weaponButton;
+                        equipWeapon = () =>
+                        {
+                            elfWeaponsEquipped = new Tuple<bool, bool>(false, true);
+                            EquipPrimary(cardO);
+                        };
                     }
 
                     else if(elfWeaponsEquipped.Item1 == false)
                     {
-                        elfWeaponsEquipped = new Tuple<bool, bool>(true, true);
-                        EquipSecondary(cardO);
+                        weaponSlot = elfWeaponButton;
+                        equipWeapon = () =>
+                        {
+                            elfWeaponsEquipped = new Tuple<bool, bool>(true, true);
+                            EquipSecondary(cardO);
+                        };
                     }
 
                     // selecting which to throw away based on which one is not the primary
                     else if (elfWeaponPrimary) // if the elf weapon is the primary
-                        EquipPrimary(cardO);
+                    {
+                        weaponSlot = weaponButton;
+                        equipWeapon = () => EquipPrimary(cardO);
+                    }
 
                     else if (!elfWeaponPrimary) // if the elf weapon is not the primary
-                        EquipSecondary(cardO);
+                    {
+                        weaponSlot = elfWeaponButton;
+                        equipWeapon = () => EquipSecondary(cardO);
+                    }
                 }
                 else
-                    EquipPrimary(cardO);
+                {
+                    weaponSlot = weaponButton;
+                    equipWeapon = () => EquipPrimary(cardO);
+                }
 
             }
             else // mana for the wizard
@@ -355,6 +381,23 @@ public class ScoundrelGame : MonoBehaviour
             
         }
 
+        if(equipWeapon != null)
+        {
+            weaponPickupAnimating = true;
+            AnimateWeaponPickup(cardO.gameObject, weaponSlot, () =>
+            {
+                equipWeapon();
+                weaponPickupAnimating = false;
+                CompleteCardSelection(cardO);
+            });
+            return;
+        }
+
+        CompleteCardSelection(cardO);
+    }
+
+    private void CompleteCardSelection(CardOnObj cardO)
+    {
         // removing card once done with it
         deck.slotsUsed[cardO.card.slotIndex] = false;
         deck.cardsOnBoard[cardO.card.slotIndex] = null;
@@ -396,7 +439,7 @@ public class ScoundrelGame : MonoBehaviour
         weaponButton.transform.GetChild(1).GetComponent<TMP_Text>().text = $"{weaponVal}D";
         weaponButton.GetComponent<Button>().interactable = true;
 
-        damageText.text = $"{maxDamage}";
+        AnimateWeaponDamageUI(damageText, maxDamage);
     }
 
     public void EquipSecondary(CardOnObj cardO)
@@ -410,7 +453,7 @@ public class ScoundrelGame : MonoBehaviour
         elfWeaponButton.transform.GetChild(1).GetComponent<TMP_Text>().text = $"{elfWeaponVal}D";
         elfWeaponButton.GetComponent<Button>().interactable = true;
 
-        elfDamageText.text = $"{maxDamage}";
+        AnimateWeaponDamageUI(elfDamageText, maxDamage);
 
 
         primaryWeaponToggle.GetComponent<Button>().interactable = true;
@@ -563,7 +606,7 @@ public class ScoundrelGame : MonoBehaviour
                 health -= card.value - weaponVal;
 
             weaponDamage = card.value - 1;
-            damageText.text = $"{weaponDamage}";
+            AnimateWeaponDamageUI(damageText, weaponDamage);
 
             monstersSlain.Add(card);
         }
@@ -830,7 +873,7 @@ public class ScoundrelGame : MonoBehaviour
                 maxHealth = 20;
                 DisableArchSpec();
                 monstersSlain.Clear();
-                damageText.text = "0";
+                AnimateWeaponDamageUI(damageText, 0);
                 weaponButton.transform.GetChild(0).GetComponent<TMP_Text>().text = "";
                 weaponButton.transform.GetChild(1).GetComponent<TMP_Text>().text = "";
                 weaponButton.GetComponent<WeaponButton>().isReadied = false;
@@ -886,6 +929,42 @@ public class ScoundrelGame : MonoBehaviour
             targetHealth,
             0.4f
         );
+    }
+
+    private void AnimateWeaponDamageUI(TMP_Text damageLabel, int targetDamage)
+    {
+        if (weaponDamageTweens.TryGetValue(damageLabel, out Tween currentTween))
+            currentTween.Kill();
+
+        float displayedDamage = int.Parse(damageLabel.text);
+        weaponDamageTweens[damageLabel] = DOTween.To(
+            () => displayedDamage,
+            value =>
+            {
+                displayedDamage = value;
+                damageLabel.text = $"{Mathf.RoundToInt(value)}";
+            },
+            targetDamage,
+            0.4f
+        );
+    }
+
+    private void AnimateWeaponPickup(GameObject weapon, GameObject weaponSlot, TweenCallback onComplete)
+    {
+        weapon.GetComponent<Button>().interactable = false;
+        weapon.GetComponent<Animator>().enabled = false;
+
+        weapon.transform.SetAsLastSibling();
+
+        Sequence sq = DOTween.Sequence();
+
+        sq.Append(weapon.transform.DOJump(weaponSlot.transform.position, 50f, 1, 0.5f)
+            .SetEase(Ease.OutQuad));
+        sq.Join(weapon.transform.DOScale(0.6f, 0.5f)
+            .SetEase(Ease.OutQuad));
+        sq.Join(weapon.GetComponent<Image>().DOColor(weaponSlot.GetComponent<WeaponButton>().isReadied == false ? Color.grey : Color.green, 0.5f))
+            .SetEase(Ease.OutQuad);
+        sq.OnComplete(onComplete);
     }
 
     #if UNITY_EDITOR

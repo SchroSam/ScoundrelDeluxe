@@ -272,7 +272,8 @@ public class ScoundrelGame : MonoBehaviour
             if(health > maxHealth)
                 health = maxHealth;
 
-            healthText.text = $"Health: {health}/{maxHealth}";
+            //healthText.text = $"Health: {health}/{maxHealth}";
+            AnimateHealthUI(health);
             healthBar.value = (float)health/maxHealth;
         }
 
@@ -536,7 +537,8 @@ public class ScoundrelGame : MonoBehaviour
         if(card.value > 0)
             health -= card.value;
 
-        healthText.text = $"Health: {health}/{maxHealth}";
+        //healthText.text = $"Health: {health}/{maxHealth}";
+        AnimateHealthUI(health);
         healthBar.value = (float)health/maxHealth;
 
         if(player == Archetype.Warrior && startingHealth > rageRecovery && health <= rageRecovery)
@@ -566,7 +568,7 @@ public class ScoundrelGame : MonoBehaviour
             monstersSlain.Add(card);
         }
 
-        healthText.text = $"Health: {health}/{maxHealth}";
+        AnimateHealthUI(health);
         healthBar.value = (float)health/maxHealth;
 
         if(player == Archetype.Warrior && startingHealth > rageRecovery && health <= rageRecovery)
@@ -596,7 +598,7 @@ public class ScoundrelGame : MonoBehaviour
             health -= card.value;
 
         monstersSlain.Add(card);
-        healthText.text = $"Health: {health}/{maxHealth}";
+        AnimateHealthUI(health);
         healthBar.value = (float)health/maxHealth;
     }
 
@@ -639,7 +641,7 @@ public class ScoundrelGame : MonoBehaviour
 
         // spellSlot.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{wizardMana}M";
 
-        healthText.text = $"Health: {health}/{maxHealth}";
+        AnimateHealthUI(health);
         healthBar.value = (float)health/maxHealth;
 
         if (leftMonster)
@@ -862,6 +864,28 @@ public class ScoundrelGame : MonoBehaviour
         howToPlayCanvas.GetComponent<Canvas>().enabled = true;
         //howToPlayCanvas.GetComponent<HowToPlayMenu>().ResetSlides();
         AudioPlayer.instance.PlayMusic("08 - Shop");
+    }
+
+    private Tween healthTween;
+
+    private void AnimateHealthUI(int targetHealth)
+    {
+        if (healthTween != null)
+            healthTween.Kill();
+
+        float displayedHealth = healthBar.value * maxHealth;
+
+        healthTween = DOTween.To(
+            () => displayedHealth,
+            value =>
+            {
+                displayedHealth = value;
+                healthText.text = $"Health: {Mathf.RoundToInt(value)}/{maxHealth}";
+                healthBar.value = value / maxHealth;
+            },
+            targetHealth,
+            0.4f
+        );
     }
 
     #if UNITY_EDITOR

@@ -881,7 +881,6 @@ public class ScoundrelGame : MonoBehaviour
                 weaponButton.GetComponent<Image>().color = Color.grey;
                 AudioPlayer.instance.StopMusic();
                 gold = 0;
-                GameObject.Find("AttackModifier").GetComponent<TMP_Text>().text = "";
                 potionLimit = 1;
                 SetButtonActive(fireBallButton, false);
                 fireBallButton.GetComponent<WeaponButton>().isReadied = false;

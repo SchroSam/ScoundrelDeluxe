@@ -18,6 +18,8 @@ public class ScoundrelGame : MonoBehaviour
     //public bool usingWeapon = false;
     private int wizardMana = 0;
     private int wizardMaxMana = 15;
+    private float displayedWizardMana;
+    private Tween wizardManaTween;
     public int potionLimit = 1;
     public GameObject fireBallButton;
     public int fireballScrolls = 0;
@@ -152,6 +154,7 @@ public class ScoundrelGame : MonoBehaviour
             case Archetype.Wizard:
                 wizardMana = 7;
                 wizardMaxMana = 15;
+                displayedWizardMana = wizardMana;
 
                 if(spellSlot == null)
                     spellSlot = GameObject.Find("SpellSlot");
@@ -374,7 +377,7 @@ public class ScoundrelGame : MonoBehaviour
                     if(wizardMana > wizardMaxMana)
                         wizardMana = wizardMaxMana;
 
-                    spellSlot.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{wizardMana}M";
+                    AnimateWizardManaUI(wizardMana);
                 };
             }
         }
@@ -686,7 +689,7 @@ public class ScoundrelGame : MonoBehaviour
             if(wizardMana < 0)
                 wizardMana = 0;
 
-            spellSlot.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{wizardMana}M";
+            AnimateWizardManaUI(wizardMana);
         }
         else
             health -= card.value;
@@ -995,6 +998,24 @@ public class ScoundrelGame : MonoBehaviour
                 damageLabel.text = $"{Mathf.RoundToInt(value)}";
             },
             targetDamage,
+            0.4f
+        );
+    }
+
+    private void AnimateWizardManaUI(int targetMana)
+    {
+        if (wizardManaTween != null)
+            wizardManaTween.Kill();
+
+        TMP_Text manaLabel = spellSlot.transform.GetChild(0).GetComponent<TMP_Text>();
+        wizardManaTween = DOTween.To(
+            () => displayedWizardMana,
+            value =>
+            {
+                displayedWizardMana = value;
+                manaLabel.text = $"{Mathf.RoundToInt(value)}M";
+            },
+            targetMana,
             0.4f
         );
     }

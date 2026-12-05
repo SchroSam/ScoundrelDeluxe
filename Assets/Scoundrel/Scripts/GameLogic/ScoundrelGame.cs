@@ -58,6 +58,11 @@ public class ScoundrelGame : MonoBehaviour
     private bool cardPickupAnimating = false;
     private int cardsToTake = 3;
     private GameObject endGreyOut;
+    public Sprite knightCard;
+    public Sprite wizardCard;
+    public Sprite elfCard;
+    public Sprite warriorCard;
+    private GameObject classImage;
     void Awake()
     {
         // wow singleton!
@@ -123,6 +128,8 @@ public class ScoundrelGame : MonoBehaviour
             elfDamageText = GameObject.Find("ElfDamage").GetComponent<TMP_Text>();
         if(elfWeaponButton == null)
             elfWeaponButton = GameObject.Find("ElfWeapon");
+        if(classImage == null)
+            classImage = GameObject.Find("ClassImage");
 
         player = p;
 
@@ -132,7 +139,7 @@ public class ScoundrelGame : MonoBehaviour
             case Archetype.Knight:
                 maxHealth += 7;
                 health += 7;
-
+                classImage.GetComponent<Image>().sprite = knightCard;
                 // playerName = "Reynault - Knight";
                 break;
 
@@ -154,6 +161,7 @@ public class ScoundrelGame : MonoBehaviour
                 SetButtonActive(weaponButton, false);
                 damageText.enabled = false;
 
+                classImage.GetComponent<Image>().sprite = wizardCard;
                 // playerName = "Merlin - Wizard";
                 break;
 
@@ -172,6 +180,7 @@ public class ScoundrelGame : MonoBehaviour
 
                 elfDamageText.enabled = true;
 
+                classImage.GetComponent<Image>().sprite = elfCard;
                 // playerName = "Questor - Elf";
                 break;
 
@@ -183,6 +192,7 @@ public class ScoundrelGame : MonoBehaviour
 
                 SetButtonActive(rageButton, true);
 
+                classImage.GetComponent<Image>().sprite = warriorCard;
                 // playerName = "Dwalin - Warrior";
                 break;
 
@@ -353,36 +363,25 @@ public class ScoundrelGame : MonoBehaviour
         // monster fighting
         else if (cardO.card.suit == Suit.Clubs || cardO.card.suit == Suit.Spades)
         {
-            AudioPlayer.instance.PlaySFX("HitSound"); //cardO.card.value);
 
-            if(fireBallButton.GetComponent<WeaponButton>().isReadied)
+            // Monster animation
+            cardPickupAnimating = true;
+            AnimateMonsterAttack(cardO, () =>
             {
-                FightMonsterFireball(cardO.card);
-                
-                if(--fireballScrolls <= 0)
-                {
-                    SetButtonActive(fireBallButton, false);
-                    fireBallButton.transform.GetChild(1).GetComponent<TMP_Text>().enabled = false;
-                }
+                ResolveMonsterAttack(cardO);
+                cardPickupAnimating = false;
+                AudioPlayer.instance.PlaySFX("HitSound");
+                CompleteCardSelection(cardO);
 
-                fireBallButton.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{fireballScrolls}";
-                fireBallButton.transform.GetChild(1).GetComponent<TMP_Text>().text = $"{fireballScrolls}";
+                GameObject attackTarget = weaponButton.GetComponent<WeaponButton>().isReadied ? weaponButton : classImage;
 
-            }
-            else if(player != Archetype.Wizard)
-            {
-                if(weaponButton.GetComponent<WeaponButton>().isReadied)
-                    FightMonster(cardO.card, ref weaponDamage, ref weaponVal, ref damageText);
-                else if(elfWeaponButton.GetComponent<WeaponButton>().isReadied)
-                    FightMonster(cardO.card, ref elfWeaponDamage, ref elfWeaponVal, ref elfDamageText);
-                else
-                    FightMonster(cardO.card);
-            }
-            else
-                FightMonsterWizard(cardO.card);
-            
+                attackTarget.transform.DOPunchRotation(new Vector3(0f, 0f, 10f), 0.5f);
+            });
+            return;
         }
 
+
+        // Weapon / Mana animation
         if(onPickupComplete != null)
         {
             cardPickupAnimating = true;
@@ -396,6 +395,34 @@ public class ScoundrelGame : MonoBehaviour
         }
 
         CompleteCardSelection(cardO);
+    }
+
+    private void ResolveMonsterAttack(CardOnObj cardO)
+    {
+        if(fireBallButton.GetComponent<WeaponButton>().isReadied)
+        {
+            FightMonsterFireball(cardO.card);
+
+            if(--fireballScrolls <= 0)
+            {
+                SetButtonActive(fireBallButton, false);
+                fireBallButton.transform.GetChild(1).GetComponent<TMP_Text>().enabled = false;
+            }
+
+            fireBallButton.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{fireballScrolls}";
+            fireBallButton.transform.GetChild(1).GetComponent<TMP_Text>().text = $"{fireballScrolls}";
+        }
+        else if(player != Archetype.Wizard)
+        {
+            if(weaponButton.GetComponent<WeaponButton>().isReadied)
+                FightMonster(cardO.card, ref weaponDamage, ref weaponVal, ref damageText);
+            else if(elfWeaponButton.GetComponent<WeaponButton>().isReadied)
+                FightMonster(cardO.card, ref elfWeaponDamage, ref elfWeaponVal, ref elfDamageText);
+            else
+                FightMonster(cardO.card);
+        }
+        else
+            FightMonsterWizard(cardO.card);
     }
 
     private void CompleteCardSelection(CardOnObj cardO)
@@ -966,6 +993,56 @@ public class ScoundrelGame : MonoBehaviour
         sq.Join(card.GetComponent<Image>().DOColor(pickupSlot.GetComponent<WeaponButton>().isReadied == false ? Color.grey : Color.green, 0.5f))
             .SetEase(Ease.OutQuad);
         sq.OnComplete(onComplete);
+    }
+
+    private void AnimateMonsterAttack(CardOnObj cardO, TweenCallback onComplete)
+    {
+        Transform attackTarget = classImage.transform;
+
+        if(fireBallButton.GetComponent<WeaponButton>().isReadied)
+            attackTarget = fireBallButton.transform;
+        else if(player == Archetype.Wizard && spellSlot.GetComponent<WeaponButton>().isReadied)
+            attackTarget = spellSlot.transform;
+        else if(player != Archetype.Wizard)
+        {
+            if(weaponButton.GetComponent<WeaponButton>().isReadied)
+                attackTarget = weaponButton.transform;
+            else if(elfWeaponButton.GetComponent<WeaponButton>().isReadied)
+                attackTarget = elfWeaponButton.transform;
+        }
+
+        Transform cardTransform = cardO.transform;
+        RectTransform cardRect = cardO.GetComponent<RectTransform>();
+        Canvas canvas = cardO.GetComponentInParent<Canvas>();
+        Vector3 rotationAxis = canvas.transform.forward;
+
+        cardO.GetComponent<Button>().interactable = false;
+        cardO.GetComponent<Animator>().enabled = false;
+        cardO.ResetRotation();
+        cardO.enabled = false;
+
+        DOVirtual.DelayedCall(0.15f, () =>
+        {
+            Vector3 startPosition = cardTransform.position;
+            Vector3 toTarget = Vector3.ProjectOnPlane(attackTarget.position - startPosition, rotationAxis).normalized;
+            Vector3 bottomDirection = Vector3.ProjectOnPlane(-cardTransform.up, rotationAxis);
+            float facingAngle = Vector3.SignedAngle(bottomDirection, toTarget, rotationAxis);
+            Quaternion startRotation = cardTransform.rotation;
+            Quaternion targetRotation = Quaternion.AngleAxis(facingAngle, rotationAxis) * startRotation;
+            Vector3 originalScale = cardTransform.localScale;
+            float windUpDistance = cardRect.rect.height * cardTransform.lossyScale.y * 0.15f;
+            Vector3 windUpPosition = startPosition - toTarget * windUpDistance;
+
+            Sequence attack = DOTween.Sequence();
+            attack.Append(cardTransform.DOMove(windUpPosition, 0.22f).SetEase(Ease.OutBack));
+            attack.Join(cardTransform.DOScale(originalScale * 1.1f, 0.22f).SetEase(Ease.OutElastic, 1f, 0.15f));
+            attack.Join(cardTransform.DORotateQuaternion(
+                Quaternion.Slerp(startRotation, targetRotation, 0.75f), 0.22f).SetEase(Ease.OutBack));
+            attack.Append(cardTransform.DOMove(attackTarget.position, 0.32f).SetEase(Ease.InCubic));
+            attack.Join(cardTransform.DOScale(originalScale * 0.35f, 0.32f).SetEase(Ease.InQuad));
+            attack.Join(cardTransform.DORotateQuaternion(targetRotation, 0.32f).SetEase(Ease.InQuad));
+            attack.OnComplete(onComplete);
+        });
     }
 
     #if UNITY_EDITOR

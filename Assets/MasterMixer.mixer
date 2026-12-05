@@ -34,6 +34,8 @@ AudioMixerController:
     name: MasterVol
   - guid: a5a888ddfe8642f47acac98ec198b5b6
     name: MusicVol
+  - guid: 6f20e24068116b649bceb60d4501b952
+    name: SfxVol
   m_AudioMixerGroupViews:
   - guids:
     - 24e2f39b32d42404388b0bf8051bf012

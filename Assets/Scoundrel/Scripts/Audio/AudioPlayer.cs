@@ -50,7 +50,9 @@ public class AudioPlayer : MonoBehaviour
             {
                 new Sound(Resources.Load<AudioClip>("Audio/SFX/Healing")),
                 new Sound(Resources.Load<AudioClip>("Audio/SFX/HitSound")),
-                new Sound(Resources.Load<AudioClip>("Audio/SFX/SwordSound"))
+                new Sound(Resources.Load<AudioClip>("Audio/SFX/SwordSound")),
+                new Sound(Resources.Load<AudioClip>("Audio/SFX/PotBreak")),
+                new Sound(Resources.Load<AudioClip>("Audio/SFX/Whoosh"))
             };
 
             instance = this;

@@ -63,6 +63,7 @@ public class ScoundrelGame : MonoBehaviour
     public Sprite elfCard;
     public Sprite warriorCard;
     private GameObject classImage;
+    public GameObject DiscardDestination;
     void Awake()
     {
         // wow singleton!
@@ -258,42 +259,61 @@ public class ScoundrelGame : MonoBehaviour
         Action onPickupComplete = null;
 
         // healing potions
-        if(cardO.card.suit == Suit.Hearts && potionLimit > potsTakenThisRoom)
+        if(cardO.card.suit == Suit.Hearts)
         {
-            potsTakenThisRoom++;
-
-            // Debug.LogWarning("Potion taken!");
-
-            if(potsTakenThisRoom >= potionLimit)
+            // Take health potion
+            if(potionLimit > potsTakenThisRoom)
             {
-            
-                GameObject[] cardsObj = GameObject.FindGameObjectsWithTag("Card");
+                potsTakenThisRoom++;
 
-                foreach(GameObject obj in cardsObj)
+                // Debug.LogWarning("Potion taken!");
+
+                if(potsTakenThisRoom >= potionLimit)
                 {
-                    if(obj.GetComponent<CardOnObj>().card.suit == Suit.Hearts)
-                    {
-                        obj.GetComponent<Animator>().enabled = false;
-                        obj.GetComponent<Button>().transition = Selectable.Transition.ColorTint;
-                        obj.GetComponent<Image>().color = Color.grey;
-                    }
+                
+                    GameObject[] cardsObj = GameObject.FindGameObjectsWithTag("Card");
 
+                    foreach(GameObject obj in cardsObj)
+                    {
+                        if(obj.GetComponent<CardOnObj>().card.suit == Suit.Hearts)
+                        {
+                            Button potionButton = obj.GetComponent<Button>();
+                            potionButton.transition = Selectable.Transition.None;
+                            obj.GetComponent<Animator>().enabled = false;
+                            obj.transform.localScale = Vector3.one;
+                            obj.GetComponent<Image>().color = Color.grey;
+                        }
+
+                    }
+                
                 }
-            
+
+                //noPotThisRoom = false;
+                health += cardO.card.value;
+                AudioPlayer.instance.PlaySFX("Healing", true);
+
+
+                //Debug.Log($"halth > maxHealth is: {health > maxHealth}");
+                if(health > maxHealth)
+                    health = maxHealth;
+
+                //healthText.text = $"Health: {health}/{maxHealth}";
+                AnimateHealthUI(health);
+                healthBar.value = (float)health/maxHealth;
             }
 
-            //noPotThisRoom = false;
-            health += cardO.card.value;
-            AudioPlayer.instance.PlaySFX("Healing", true);
-
-
-            //Debug.Log($"halth > maxHealth is: {health > maxHealth}");
-            if(health > maxHealth)
-                health = maxHealth;
-
-            //healthText.text = $"Health: {health}/{maxHealth}";
-            AnimateHealthUI(health);
-            healthBar.value = (float)health/maxHealth;
+            // Discard health potion
+            else
+            {
+                cardPickupAnimating = true;
+                AnimatePotionDiscard(cardO, () =>
+                {
+                    cardPickupAnimating = false;
+                    AudioPlayer.instance.PlaySFX("PotBreak");
+                    CompleteCardSelection(cardO);
+                });
+                return;
+            }
         }
 
         // weapons
@@ -995,6 +1015,42 @@ public class ScoundrelGame : MonoBehaviour
         sq.Join(card.GetComponent<Image>().DOColor(pickupSlot.GetComponent<WeaponButton>().isReadied == false ? Color.grey : Color.green, 0.5f))
             .SetEase(Ease.OutQuad);
         sq.OnComplete(onComplete);
+    }
+
+    private void AnimatePotionDiscard(CardOnObj cardO, TweenCallback onComplete)
+    {
+        Transform cardTransform = cardO.transform;
+        Transform canvasTransform = cardO.GetComponentInParent<Canvas>().transform;
+
+        cardO.GetComponent<Button>().interactable = false;
+        cardO.GetComponent<Animator>().enabled = false;
+        cardTransform.SetAsLastSibling();
+        cardO.ResetRotation();
+        cardO.enabled = false;
+
+        DOVirtual.DelayedCall(0.15f, () =>
+        {
+            Vector3 start = cardTransform.position;
+            Vector3 end = DiscardDestination.transform.position;
+            Vector3 control = (start + end) / 2f +
+                canvasTransform.up * Vector3.Distance(start, end) * 0.25f;
+            Vector3 endRotation = cardTransform.localEulerAngles + new Vector3(0f, 0f, 720f);
+            const float duration = 0.35f;
+
+            Sequence toss = DOTween.Sequence();
+            toss.Join(DOVirtual.Float(0f, 1f, duration, progress =>
+            {
+                float inverseProgress = 1f - progress;
+                cardTransform.position =
+                    inverseProgress * inverseProgress * start +
+                    2f * inverseProgress * progress * control +
+                    progress * progress * end;
+            }).SetEase(Ease.InQuad));
+            toss.Join(cardTransform.DOLocalRotate(endRotation, duration, RotateMode.FastBeyond360)
+                .SetEase(Ease.InQuad));
+            toss.JoinCallback(() => AudioPlayer.instance.PlaySFX("Whoosh"));
+            toss.OnComplete(onComplete);
+        });
     }
 
     private void AnimateMonsterAttack(CardOnObj cardO, TweenCallback onComplete)

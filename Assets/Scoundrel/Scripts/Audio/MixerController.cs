@@ -32,8 +32,16 @@ public class MixerController : MonoBehaviour
 
     public void SetSFXVolume(float volume)
     {
-        savedSfxVol = volume;
-        masterMixer.SetFloat("SfxVol", volume);
+        if(volume != -20f)
+        {
+            masterMixer.SetFloat("SfxVol", volume);
+            savedMusicVol = volume;
+        }
+        else
+        {
+            masterMixer.SetFloat("SfxVol", -80f);
+            savedMusicVol = -80f;
+        }
     }
 
     public void ToggleMusicMute(bool isMuted)

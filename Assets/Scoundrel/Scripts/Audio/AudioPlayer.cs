@@ -28,8 +28,9 @@ public class AudioPlayer : MonoBehaviour
     public List<Sound> musicClips;
 
     [Header("SFX")]
-    public AudioSource sfxSource;
     private List<Sound> sfxClips;
+    private readonly List<AudioSource> activeSFXSources = new List<AudioSource>();
+    public GameObject SFXPrefab;
 
     private void Awake()
     {
@@ -97,14 +98,28 @@ public class AudioPlayer : MonoBehaviour
         }
     }
 
-    public void PlaySFX(string name, float pitchMod = 1f)
+    public void PlaySFX(string name, bool pitchMod = false)
     {
         Sound sound = sfxClips.Find(s => s.clip.name == name);
         if (sound != null)
         {
-            //sfxSource.pitch = 1 * pitchMod;
-            sfxSource.PlayOneShot(sound.clip, sound.volume);
-            //sfxSource.pitch = 1;
+            activeSFXSources.RemoveAll(source => source == null);
+
+            GameObject sfxInstance = Instantiate(
+                SFXPrefab,
+                transform.position,
+                transform.rotation);
+            AudioSource sfxInstanceSource = sfxInstance.GetComponent<AudioSource>();
+            sfxInstanceSource.playOnAwake = false;
+            sfxInstanceSource.clip = sound.clip;
+            sfxInstanceSource.volume = sound.volume;
+            if(pitchMod)
+                sfxInstanceSource.pitch *= Random.Range(0.90f, 1.1f);
+
+            sfxInstanceSource.Play();
+            activeSFXSources.Add(sfxInstanceSource);
+            float playbackSpeed = Mathf.Max(Mathf.Abs(sfxInstanceSource.pitch), 0.01f);
+            Destroy(sfxInstance, sound.clip.length / playbackSpeed);
         }
         else
         {
@@ -114,9 +129,15 @@ public class AudioPlayer : MonoBehaviour
 
     public void StopSFX()
     {
-        if (sfxSource.isPlaying)
+        foreach(AudioSource source in activeSFXSources)
         {
-            sfxSource.Stop();
+            if(source != null)
+            {
+                source.Stop();
+                Destroy(source.gameObject);
+            }
         }
+
+        activeSFXSources.Clear();
     }
 }

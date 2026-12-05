@@ -284,7 +284,7 @@ public class ScoundrelGame : MonoBehaviour
 
             //noPotThisRoom = false;
             health += cardO.card.value;
-            AudioPlayer.instance.PlaySFX("Healing");
+            AudioPlayer.instance.PlaySFX("Healing", true);
 
 
             //Debug.Log($"halth > maxHealth is: {health > maxHealth}");
@@ -301,7 +301,6 @@ public class ScoundrelGame : MonoBehaviour
         {
             if(player != Archetype.Wizard)
             {
-                AudioPlayer.instance.PlaySFX("SwordSound");
 
                 if(player == Archetype.Elf)
                 {
@@ -370,7 +369,7 @@ public class ScoundrelGame : MonoBehaviour
             {
                 ResolveMonsterAttack(cardO);
                 cardPickupAnimating = false;
-                AudioPlayer.instance.PlaySFX("HitSound");
+                AudioPlayer.instance.PlaySFX("HitSound", true);
                 CompleteCardSelection(cardO);
 
                 GameObject attackTarget = weaponButton.GetComponent<WeaponButton>().isReadied ? weaponButton : classImage;
@@ -387,6 +386,9 @@ public class ScoundrelGame : MonoBehaviour
             cardPickupAnimating = true;
             AnimateCardPickup(cardO.gameObject, pickupSlot, () =>
             {
+                if(player != Archetype.Wizard)
+                    AudioPlayer.instance.PlaySFX("SwordSound", true);
+
                 onPickupComplete();
                 cardPickupAnimating = false;
                 CompleteCardSelection(cardO);

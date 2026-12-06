@@ -70,8 +70,9 @@ public class Deck : MonoBehaviour
 
         Sequence sq = DOTween.Sequence();
         sq.TogglePause();
-        sq.Append(cardSpawn.transform.DOJump(spot.position, 50.0f, 1, 0.5f)
-        .Join(cardSpawn.transform.DOLocalRotateQuaternion(startRotation, 0.5f))
+        float animationDuration = 0.5f * ScoundrelGame.instance.animSpeedMod;
+        sq.Append(cardSpawn.transform.DOJump(spot.position, 50.0f, 1, animationDuration)
+        .Join(cardSpawn.transform.DOLocalRotateQuaternion(startRotation, animationDuration))
         .OnComplete(()=> cardSpawn.GetComponent<Button>().interactable = true));
         
         cardSpawn.transform.GetComponent<CardOnObj>().card.suit = cardInfo.suit;

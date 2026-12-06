@@ -7,6 +7,7 @@ public class PauseMenu : MonoBehaviour
     private MixerController mixer;
     private Slider musicVolumeSlider;
     private Slider sfxVolumeSlider;
+    private Slider animSpeedSlider;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -15,6 +16,7 @@ public class PauseMenu : MonoBehaviour
         mixer = FindFirstObjectByType<MixerController>();
         musicVolumeSlider = GameObject.Find("VolumeSlider").GetComponent<Slider>();
         sfxVolumeSlider = GameObject.Find("SFXSlider").GetComponent<Slider>();
+        animSpeedSlider = GameObject.Find("AnimSpeed").GetComponent<Slider>();
     }
 
     // Update is called once per frame
@@ -39,5 +41,10 @@ public class PauseMenu : MonoBehaviour
     public void ChangeSFXVolume()
     {
         mixer.SetSFXVolume(sfxVolumeSlider.value);
+    }
+
+    public void ChangeAnimationSpeed()
+    {
+        ScoundrelGame.instance.animSpeedMod = 1 - animSpeedSlider.value;
     }
 }

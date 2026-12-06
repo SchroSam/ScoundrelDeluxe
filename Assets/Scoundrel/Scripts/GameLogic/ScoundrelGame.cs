@@ -66,6 +66,8 @@ public class ScoundrelGame : MonoBehaviour
     public Sprite warriorCard;
     private GameObject classImage;
     public GameObject DiscardDestination;
+    [Range(0.1f, 1f)]
+    public float animSpeedMod = 1.0f;
     void Awake()
     {
         // wow singleton!
@@ -303,6 +305,14 @@ public class ScoundrelGame : MonoBehaviour
                 //healthText.text = $"Health: {health}/{maxHealth}";
                 AnimateHealthUI(health);
                 healthBar.value = (float)health/maxHealth;
+
+                cardPickupAnimating = true;
+                AnimatePotionUse(cardO, () =>
+                {
+                    cardPickupAnimating = false;
+                    CompleteCardSelection(cardO);
+                });
+                return;
             }
 
             // Discard health potion
@@ -397,7 +407,7 @@ public class ScoundrelGame : MonoBehaviour
 
                 GameObject attackTarget = weaponButton.GetComponent<WeaponButton>().isReadied ? weaponButton : classImage;
 
-                attackTarget.transform.DOPunchRotation(new Vector3(0f, 0f, 10f), 0.5f);
+                attackTarget.transform.DOPunchRotation(new Vector3(0f, 0f, 10f), 0.5f * animSpeedMod);
             });
             return;
         }
@@ -819,7 +829,7 @@ public class ScoundrelGame : MonoBehaviour
 
         for(int i = 0; i < monstersSlain.Count; i++)
         {
-            gold += monstersSlain[i].value / 8;
+            gold += monstersSlain[i].value / 6;
         }
 
         monstersSlain.Clear();
@@ -980,7 +990,7 @@ public class ScoundrelGame : MonoBehaviour
                 healthBar.value = value / maxHealth;
             },
             targetHealth,
-            0.4f
+            0.4f * animSpeedMod
         );
     }
 
@@ -998,7 +1008,7 @@ public class ScoundrelGame : MonoBehaviour
                 damageLabel.text = $"{Mathf.RoundToInt(value)}";
             },
             targetDamage,
-            0.4f
+            0.4f * animSpeedMod
         );
     }
 
@@ -1016,7 +1026,7 @@ public class ScoundrelGame : MonoBehaviour
                 manaLabel.text = $"{Mathf.RoundToInt(value)}M";
             },
             targetMana,
-            0.4f
+            0.4f * animSpeedMod
         );
     }
 
@@ -1029,11 +1039,11 @@ public class ScoundrelGame : MonoBehaviour
 
         Sequence sq = DOTween.Sequence();
 
-        sq.Append(card.transform.DOJump(pickupSlot.transform.position, 50f, 1, 0.5f)
+        sq.Append(card.transform.DOJump(pickupSlot.transform.position, 50f, 1, 0.45f * animSpeedMod)
             .SetEase(Ease.OutQuad));
-        sq.Join(card.transform.DOScale(0.6f, 0.5f)
+        sq.Join(card.transform.DOScale(0.6f, 0.45f * animSpeedMod)
             .SetEase(Ease.OutQuad));
-        sq.Join(card.GetComponent<Image>().DOColor(pickupSlot.GetComponent<WeaponButton>().isReadied == false ? Color.grey : Color.green, 0.5f))
+        sq.Join(card.GetComponent<Image>().DOColor(pickupSlot.GetComponent<WeaponButton>().isReadied == false ? Color.grey : Color.green, 0.45f * animSpeedMod))
             .SetEase(Ease.OutQuad);
         sq.OnComplete(onComplete);
     }
@@ -1049,14 +1059,14 @@ public class ScoundrelGame : MonoBehaviour
         cardO.ResetRotation();
         cardO.enabled = false;
 
-        DOVirtual.DelayedCall(0.15f, () =>
+        DOVirtual.DelayedCall(0.15f * animSpeedMod, () =>
         {
             Vector3 start = cardTransform.position;
             Vector3 end = DiscardDestination.transform.position;
             Vector3 control = (start + end) / 2f +
                 canvasTransform.up * Vector3.Distance(start, end) * 0.25f;
             Vector3 endRotation = cardTransform.localEulerAngles + new Vector3(0f, 0f, 720f);
-            const float duration = 0.35f;
+            float duration = 0.35f * animSpeedMod;
 
             Sequence toss = DOTween.Sequence();
             toss.Join(DOVirtual.Float(0f, 1f, duration, progress =>
@@ -1072,6 +1082,38 @@ public class ScoundrelGame : MonoBehaviour
             toss.JoinCallback(() => AudioPlayer.instance.PlaySFX("Whoosh"));
             toss.OnComplete(onComplete);
         });
+    }
+
+    private void AnimatePotionUse(CardOnObj cardO, TweenCallback onComplete)
+    {
+        Transform cardTransform = cardO.transform;
+        RectTransform cardRect = cardO.GetComponent<RectTransform>();
+        Transform canvasTransform = cardO.GetComponentInParent<Canvas>().transform;
+        Image cardImage = cardO.GetComponent<Image>();
+
+
+        cardImage.color = Color.white;
+        cardO.GetComponent<Button>().interactable = false;
+        cardO.GetComponent<Animator>().enabled = false;
+        cardTransform.localScale = Vector3.one;
+        cardTransform.SetAsLastSibling();
+        cardO.ResetRotation();
+        cardO.enabled = false;
+
+        Vector3 originalScale = cardTransform.localScale;
+        Sequence useTween = DOTween.Sequence();
+        float riseDistance = cardRect.rect.height * cardTransform.lossyScale.y;
+        useTween.Join(cardTransform.DOBlendableScaleBy(
+            new Vector3(-originalScale.x * 0.5f, -originalScale.y * 0.5f, 0f),
+            0.25f * animSpeedMod).SetEase(Ease.InQuad));
+        useTween.Append(cardTransform.DOBlendableScaleBy(
+            new Vector3(-originalScale.x * 0.5f, 0f, 0f),
+            0.5f * animSpeedMod).SetEase(Ease.InQuad));
+        useTween.Join(cardTransform.DOMove(
+            cardTransform.position + canvasTransform.up * riseDistance,
+            0.5f * animSpeedMod).SetEase(Ease.OutCubic));
+        useTween.Join(cardImage.DOFade(0f, 0.5f * animSpeedMod));
+        useTween.OnComplete(onComplete);
     }
 
     private void AnimateMonsterAttack(CardOnObj cardO, TweenCallback onComplete)
@@ -1100,7 +1142,7 @@ public class ScoundrelGame : MonoBehaviour
         cardO.ResetRotation();
         cardO.enabled = false;
 
-        DOVirtual.DelayedCall(0.15f, () =>
+        DOVirtual.DelayedCall(0.15f * animSpeedMod, () =>
         {
             Vector3 startPosition = cardTransform.position;
             Vector3 toTarget = Vector3.ProjectOnPlane(attackTarget.position - startPosition, rotationAxis).normalized;
@@ -1113,13 +1155,13 @@ public class ScoundrelGame : MonoBehaviour
             Vector3 windUpPosition = startPosition - toTarget * windUpDistance;
 
             Sequence attack = DOTween.Sequence();
-            attack.Append(cardTransform.DOMove(windUpPosition, 0.22f).SetEase(Ease.OutBack));
-            attack.Join(cardTransform.DOScale(originalScale * 1.1f, 0.22f).SetEase(Ease.OutElastic, 1f, 0.15f));
+            attack.Append(cardTransform.DOMove(windUpPosition, 0.22f * 0.65f * animSpeedMod).SetEase(Ease.OutBack));
+            attack.Join(cardTransform.DOScale(originalScale * 1.1f, 0.22f * 0.65f * animSpeedMod).SetEase(Ease.OutElastic, 1f, 0.15f));
             attack.Join(cardTransform.DORotateQuaternion(
-                Quaternion.Slerp(startRotation, targetRotation, 0.75f), 0.22f).SetEase(Ease.OutBack));
-            attack.Append(cardTransform.DOMove(attackTarget.position, 0.32f).SetEase(Ease.InCubic));
-            attack.Join(cardTransform.DOScale(originalScale * 0.35f, 0.32f).SetEase(Ease.InQuad));
-            attack.Join(cardTransform.DORotateQuaternion(targetRotation, 0.32f).SetEase(Ease.InQuad));
+                Quaternion.Slerp(startRotation, targetRotation, 0.75f), 0.22f * 0.65f * animSpeedMod).SetEase(Ease.OutBack));
+            attack.Append(cardTransform.DOMove(attackTarget.position, 0.32f * 0.65f * animSpeedMod).SetEase(Ease.InCubic));
+            attack.Join(cardTransform.DOScale(originalScale * 0.35f, 0.32f * 0.65f * animSpeedMod).SetEase(Ease.InQuad));
+            attack.Join(cardTransform.DORotateQuaternion(targetRotation, 0.32f * 0.65f * animSpeedMod).SetEase(Ease.InQuad));
             attack.OnComplete(onComplete);
         });
     }

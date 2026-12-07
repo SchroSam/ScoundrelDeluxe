@@ -136,6 +136,7 @@ public class ShopScreen : MonoBehaviour
     {
         if(ScoundrelGame.instance.gold >= itemStats[index].value)
         {
+            AudioPlayer.instance.PlaySFX($"Coins-0{Random.Range(1, 6)}");
             ScoundrelGame.instance.gold -= itemStats[index].value;
             goldText.text = $"Gold: {ScoundrelGame.instance.gold}";
             GiveItem(itemStats[index], index);

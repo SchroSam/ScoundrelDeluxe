@@ -218,11 +218,11 @@ public class ScoundrelGame : MonoBehaviour
             elfWeaponButton = GameObject.Find("ElfWeapon");
 
         SetButtonActive(elfWeaponButton, false);
+        SetButtonImagesEnabled(elfWeaponButton, false);
         elfWeaponDamage = 14;
         elfWeaponVal = 0;
 
-        elfWeaponButton.transform.GetChild(0).GetComponent<TMP_Text>().text = "";
-        elfWeaponButton.transform.GetChild(1).GetComponent<TMP_Text>().text = "";
+        SetButtonCornerText(elfWeaponButton, "");
         elfWeaponButton.GetComponent<Button>().interactable = false;
         elfWeaponButton.GetComponent<Image>().color = Color.grey;
         elfWeaponButton.GetComponent<WeaponButton>().isReadied = false;
@@ -398,17 +398,26 @@ public class ScoundrelGame : MonoBehaviour
 
             // Monster animation
             cardPickupAnimating = true;
-            AnimateMonsterAttack(cardO, () =>
+            bool usingFireball = fireBallButton.GetComponent<WeaponButton>().isReadied;
+            TweenCallback onAttackComplete = () =>
             {
                 ResolveMonsterAttack(cardO);
                 cardPickupAnimating = false;
                 AudioPlayer.instance.PlaySFX("HitSound", true);
                 CompleteCardSelection(cardO);
 
-                GameObject attackTarget = weaponButton.GetComponent<WeaponButton>().isReadied ? weaponButton : classImage;
+                if(!usingFireball)
+                {
+                    GameObject attackTarget = weaponButton.GetComponent<WeaponButton>().isReadied ? weaponButton : classImage;
 
-                attackTarget.transform.DOPunchRotation(new Vector3(0f, 0f, 10f), 0.5f * animSpeedMod);
-            });
+                    attackTarget.transform.DOPunchRotation(new Vector3(0f, 0f, 10f), 0.5f * animSpeedMod);
+                }
+            };
+
+            if(usingFireball)
+                onAttackComplete();
+            else
+                AnimateMonsterAttack(cardO, onAttackComplete);
             return;
         }
 
@@ -441,11 +450,10 @@ public class ScoundrelGame : MonoBehaviour
             if(--fireballScrolls <= 0)
             {
                 SetButtonActive(fireBallButton, false);
-                fireBallButton.transform.GetChild(1).GetComponent<TMP_Text>().enabled = false;
+                fireBallButton.transform.Find("BottomRight").GetComponent<TMP_Text>().enabled = false;
             }
 
-            fireBallButton.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{fireballScrolls}";
-            fireBallButton.transform.GetChild(1).GetComponent<TMP_Text>().text = $"{fireballScrolls}";
+            SetButtonCornerText(fireBallButton, $"{fireballScrolls}");
         }
         else if(player != Archetype.Wizard)
         {
@@ -496,11 +504,12 @@ public class ScoundrelGame : MonoBehaviour
     {
         weaponVal = cardO.card.value;
         weaponDamage = maxDamage;
+        weaponButton.GetComponent<WeaponButton>().SetCardArt(cardO);
+        SetButtonImagesEnabled(weaponButton, true);
 
         //monstersSlainWithWeapon = new List<Card>();
 
-        weaponButton.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{weaponVal}D";
-        weaponButton.transform.GetChild(1).GetComponent<TMP_Text>().text = $"{weaponVal}D";
+        SetButtonCornerText(weaponButton, $"{weaponVal}D");
         weaponButton.GetComponent<Button>().interactable = true;
 
         AnimateWeaponDamageUI(damageText, maxDamage);
@@ -510,11 +519,12 @@ public class ScoundrelGame : MonoBehaviour
     {
         elfWeaponVal = cardO.card.value;
         elfWeaponDamage = maxDamage;
+        elfWeaponButton.GetComponent<WeaponButton>().SetCardArt(cardO);
+        SetButtonImagesEnabled(elfWeaponButton, true);
 
         //monstersSlainWithWeapon = new List<Card>();
 
-        elfWeaponButton.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{elfWeaponVal}D";
-        elfWeaponButton.transform.GetChild(1).GetComponent<TMP_Text>().text = $"{elfWeaponVal}D";
+        SetButtonCornerText(elfWeaponButton, $"{elfWeaponVal}D");
         elfWeaponButton.GetComponent<Button>().interactable = true;
 
         AnimateWeaponDamageUI(elfDamageText, maxDamage);
@@ -531,6 +541,12 @@ public class ScoundrelGame : MonoBehaviour
             primaryWeaponToggle.transform.GetChild(0).GetComponent<TMP_Text>().text = "Right is offhand";
         else
             primaryWeaponToggle.transform.GetChild(0).GetComponent<TMP_Text>().text = "Left is offhand";
+    }
+
+    public void SetButtonCornerText(GameObject button, string text)
+    {
+        button.transform.Find("TopLeft").GetComponent<TMP_Text>().text = text;
+        button.transform.Find("BottomRight").GetComponent<TMP_Text>().text = text;
     }
 
     public void NewRoom(bool skipped = false)
@@ -938,11 +954,11 @@ public class ScoundrelGame : MonoBehaviour
                 DisableArchSpec();
                 monstersSlain.Clear();
                 AnimateWeaponDamageUI(damageText, 0);
-                weaponButton.transform.GetChild(0).GetComponent<TMP_Text>().text = "";
-                weaponButton.transform.GetChild(1).GetComponent<TMP_Text>().text = "";
+                SetButtonCornerText(weaponButton, "");
                 weaponButton.GetComponent<WeaponButton>().isReadied = false;
                 weaponButton.GetComponent<Button>().interactable = false;
                 weaponButton.GetComponent<Image>().color = Color.grey;
+                SetButtonImagesEnabled(weaponButton, false);
                 AudioPlayer.instance.StopMusic();
                 gold = 0;
                 potionLimit = 1;
@@ -961,7 +977,18 @@ public class ScoundrelGame : MonoBehaviour
     {
         button.GetComponent<Button>().enabled = active;
         button.GetComponent<Image>().enabled = active;
-        button.transform.GetChild(0).GetComponent<TMP_Text>().enabled = active;
+
+        if (button.transform.GetChild(0).GetComponent<TMP_Text>() != null)
+            button.transform.GetChild(0).GetComponent<TMP_Text>().enabled = active;
+    }
+
+    private void SetButtonImagesEnabled(GameObject button, bool enabled)
+    {
+        button.GetComponent<Image>().enabled = enabled;
+
+        Transform art = button.transform.Find("Art");
+        if(art != null)
+            art.GetComponent<Image>().enabled = enabled;
     }
 
     public void HowToPlay()

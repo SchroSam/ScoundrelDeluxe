@@ -7849,6 +7849,30 @@ PrefabInstance:
       propertyPath: smallSpades
       value: 
       objectReference: {fileID: 21300000, guid: 32307cb7fb5960943804c2ecec04ecf8, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: potionLowPercentile
+      value: 
+      objectReference: {fileID: 21300000, guid: fcfe355de1fc8874d836a84c74a91244, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: potionMidPercentile
+      value: 
+      objectReference: {fileID: 21300000, guid: 6d192996eb107614e93403a7a53ca2fd, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: weaponLowPercentile
+      value: 
+      objectReference: {fileID: 21300000, guid: 0077210e3cedf9649b3bf2095e688e87, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: weaponMidPercentile
+      value: 
+      objectReference: {fileID: 21300000, guid: 252081bb34490164998acb947ec59169, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: potionHighPercentile
+      value: 
+      objectReference: {fileID: 21300000, guid: ffbaee28dbf25234b8b41cac1a3af880, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: weaponHighPercentile
+      value: 
+      objectReference: {fileID: 21300000, guid: d65161f41e22f5c478a146ce401a22d4, type: 3}
     - target: {fileID: 3046885915049191650, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
       propertyPath: m_Name
       value: GameCanvas

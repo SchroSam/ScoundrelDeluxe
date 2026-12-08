@@ -16,6 +16,12 @@ public class Deck : MonoBehaviour
     public List<GameObject> cardsOnBoard = new List<GameObject> {null, null, null, null};
     public Sprite smallHearts;
     public Sprite smallDiamonds;
+    public Sprite potionLowPercentile;
+    public Sprite potionMidPercentile;
+    public Sprite potionHighPercentile;
+    public Sprite weaponLowPercentile;
+    public Sprite weaponMidPercentile;
+    public Sprite weaponHighPercentile;
 
     public Sprite smallClubs;
     public Sprite midClubs;
@@ -106,12 +112,10 @@ public class Deck : MonoBehaviour
     float CalcTopPercentile(int value)
     {
         int cardsGreaterOrEqual = 0;
-        for (int i = fullDeck.Count - 1; i >= 0; i--)
+        foreach (Card deckCard in fullDeck)
         {
-            if (fullDeck[i].value >= value)
+            if (deckCard.value >= value)
                 cardsGreaterOrEqual++;
-            else
-                break;
         }
 
         return fullDeck.Count == 0 ? 0f : cardsGreaterOrEqual * 100f / fullDeck.Count;
@@ -213,17 +217,16 @@ public class Deck : MonoBehaviour
 
     public Sprite GiveCardArt(Suit suit, int value)
     {
-        float percentile = value > 14 ? CalcTopPercentile(value) : 0f;
+        float percentile = value > 14 ? CalcTopPercentile(value) : (15f - value) / 13f * 100f;
 
             switch (suit)
             {
                 case Suit.Hearts:
-                    //instance.SetTexture("_BaseTexture", smallHearts.texture);
-                    return smallHearts;
+                    return GetPercentileTierArt(percentile, potionLowPercentile, potionMidPercentile, potionHighPercentile);
 
                 case Suit.Diamonds:
                     if(ScoundrelGame.instance.player != Archetype.Wizard)
-                        return smallDiamonds;
+                        return GetPercentileTierArt(percentile, weaponLowPercentile, weaponMidPercentile, weaponHighPercentile);
                     else
                         return manaGem;
 
@@ -236,6 +239,15 @@ public class Deck : MonoBehaviour
             }
 
             return skullStamp;
+    }
+
+    Sprite GetPercentileTierArt(float percentile, Sprite lowPercentileArt, Sprite midPercentileArt, Sprite highPercentileArt)
+    {
+        if(percentile < 100f / 3f)
+            return lowPercentileArt;
+        if(percentile < 200f / 3f)
+            return midPercentileArt;
+        return highPercentileArt;
     }
 
     Sprite GetMonsterArt(Suit suit, int value, float perc)

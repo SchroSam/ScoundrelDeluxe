@@ -33,6 +33,7 @@ public class Deck : MonoBehaviour
 
     public Sprite manaGem;
     public Material foilMat;
+    public Sprite baseUiSprite;
     public Sprite skullStamp;
 
     void Awake()
@@ -120,10 +121,15 @@ public class Deck : MonoBehaviour
         {
 
             Image image = obj.transform.Find("Art").GetComponent<Image>();
+            Image rootImage = obj.GetComponent<Image>();
             image.sprite = card.cardArt;
 
             if(card.foilType != FoilType.None)
+            {
+                rootImage.sprite = baseUiSprite;
                 image.material = foilMat;
+                rootImage.material = foilMat;
+            }
 
             Material instance = new Material(image.material);
 
@@ -164,14 +170,23 @@ public class Deck : MonoBehaviour
                 }
 
                 image.material = instance;
+                Material rootInstance = new Material(instance);
+                rootImage.material = rootInstance;
                 image.type = Image.Type.Simple;
 
                 instance.SetTexture("_BaseTexture", card.cardArt.texture);
+                rootInstance.SetTexture("_BaseTexture", baseUiSprite.texture);
 
                 if(card.foilType != FoilType.SkullStamp)
+                {
                     instance.SetTexture("_Holo_Mask", card.cardArt.texture);
+                    rootInstance.SetTexture("_Holo_Mask", baseUiSprite.texture);
+                }
                 else
+                {
                     instance.SetTexture("_Holo_Mask", skullStamp.texture);
+                    rootInstance.SetTexture("_Holo_Mask", skullStamp.texture);
+                }
             }
             // else
             // {

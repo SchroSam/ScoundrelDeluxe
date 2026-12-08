@@ -81,13 +81,14 @@ public class Deck : MonoBehaviour
         cardSpawn.transform.GetComponent<CardOnObj>().card.foilType = cardInfo.foilType;
         cardSpawn.transform.GetComponent<CardOnObj>().card.cardArt = cardInfo.cardArt;
         cardsOnBoard[index] = cardSpawn;
-        cardSpawn.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{cardInfo.value}{cardInfo.SuitString()}";
-        cardSpawn.transform.GetChild(1).GetComponent<TMP_Text>().text = $"{cardInfo.value}{cardInfo.SuitString()}";
-        cardSpawn.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{cardInfo.value}{cardInfo.SuitString()}";
+        TMP_Text topLeftText = cardSpawn.transform.Find("TopLeft").GetComponent<TMP_Text>();
+        TMP_Text bottomRightText = cardSpawn.transform.Find("BottomRight").GetComponent<TMP_Text>();
+        topLeftText.text = $"{cardInfo.value}{cardInfo.SuitString()}";
+        bottomRightText.text = $"{cardInfo.value}{cardInfo.SuitString()}";
         if(cardInfo.suit == Suit.Hearts || cardInfo.suit == Suit.Diamonds)
         {
-            cardSpawn.transform.GetChild(0).GetComponent<TMP_Text>().color = Color.red;
-            cardSpawn.transform.GetChild(1).GetComponent<TMP_Text>().color = Color.red;
+            topLeftText.color = Color.red;
+            bottomRightText.color = Color.red;
         }
         
         GiveCardVisuals(cardSpawn, cardInfo);
@@ -118,7 +119,7 @@ public class Deck : MonoBehaviour
     void GiveCardVisuals(GameObject obj, Card card)
         {
 
-            Image image = obj.GetComponent<Image>();
+            Image image = obj.transform.Find("Art").GetComponent<Image>();
             image.sprite = card.cardArt;
 
             if(card.foilType != FoilType.None)

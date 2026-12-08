@@ -7801,6 +7801,54 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: -22
       objectReference: {fileID: 0}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: aceClubs
+      value: 
+      objectReference: {fileID: 21300000, guid: 073c0ac810de6ee4f89bf53857bd73f7, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: midClubs
+      value: 
+      objectReference: {fileID: 21300000, guid: 9a15aa94a0bd0634f80315bf6e9e0af7, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: aceSpades
+      value: 
+      objectReference: {fileID: 21300000, guid: 229f1f16ce83ea24d86cbd1f6c0d0677, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: jackClubs
+      value: 
+      objectReference: {fileID: 21300000, guid: e27d1b88c8483fd448473ea7380385ed, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: kingClubs
+      value: 
+      objectReference: {fileID: 21300000, guid: 9dc89648b1ec19f438855b590f89f604, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: midSpades
+      value: 
+      objectReference: {fileID: 21300000, guid: 1a8cf2691742fde44b5435b060cb0527, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: jackSpades
+      value: 
+      objectReference: {fileID: 21300000, guid: d56c81a1adb416c4084365f4af4272a2, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: kingSpades
+      value: 
+      objectReference: {fileID: 21300000, guid: ad44ace4369940342bdaed31564aef54, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: queenClubs
+      value: 
+      objectReference: {fileID: 21300000, guid: 2003f32f523af9b4480cabb096851017, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: smallClubs
+      value: 
+      objectReference: {fileID: 21300000, guid: 2a41751a07464fb428ae63a32e744aaa, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: queenSpades
+      value: 
+      objectReference: {fileID: 21300000, guid: 042a185d285d07d4388df7595beb7c50, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: smallSpades
+      value: 
+      objectReference: {fileID: 21300000, guid: 32307cb7fb5960943804c2ecec04ecf8, type: 3}
     - target: {fileID: 3046885915049191650, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
       propertyPath: m_Name
       value: GameCanvas

@@ -66,7 +66,7 @@ public class ScoundrelGame : MonoBehaviour
     public Sprite warriorCard;
     private GameObject classImage;
     public GameObject DiscardDestination;
-    [Range(0.1f, 1f)]
+    [Range(0.25f, 1f)]
     public float animSpeedMod = 1.0f;
     void Awake()
     {

@@ -16,7 +16,7 @@ public class ScoundrelGame : MonoBehaviour
     private int maxDamage = 14;
     public int elfWeaponDamage = 14;
     //public bool usingWeapon = false;
-    private int wizardMana = 0;
+    public int wizardMana = 0;
     private int wizardMaxMana = 15;
     private float displayedWizardMana;
     private Tween wizardManaTween;
@@ -726,6 +726,11 @@ public class ScoundrelGame : MonoBehaviour
         healthBar.value = (float)health/maxHealth;
     }
 
+    public void IncreaseWizardMaxMana(int amount)
+    {
+        wizardMaxMana += amount;
+    }
+
     void FightMonsterFireball(Card card)
     {
         bool leftMonster = false;
@@ -952,6 +957,7 @@ public class ScoundrelGame : MonoBehaviour
                 GameObject.Find("ShopCanvas").GetComponent<Canvas>().enabled = false;
                 health = 20;
                 maxHealth = 20;
+                wizardMaxMana = 15;
                 DisableArchSpec();
                 monstersSlain.Clear();
                 AnimateWeaponDamageUI(damageText, 0);

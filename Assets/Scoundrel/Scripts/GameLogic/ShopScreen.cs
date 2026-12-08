@@ -100,15 +100,21 @@ public class ShopScreen : MonoBehaviour
                 return $"Add a weapon card of strength {item.strength} to the deck permanently.\n\nWorth {item.value} gold.";
 
             case ItemType.Special:
-                return GetSpecialDescription(item.value);
+                return GetSpecialDescription(item);
         }
 
         return "ERROR DESCRIPTION";
     }
 
-    public string GetSpecialDescription(int value)
+    public string GetSpecialDescription(ShopItem item)
     {
-        if(ScoundrelGame.instance.player == Archetype.Warrior)
+        if(ScoundrelGame.instance.player == Archetype.Wizard)
+        {
+            randSpecial = Random.Range(0, 4);
+            if(randSpecial == 3)
+                randSpecial = 4;
+        }
+        else if(ScoundrelGame.instance.player == Archetype.Warrior)
             randSpecial = Random.Range(0, 4);
         else
             randSpecial = Random.Range(0, 3);
@@ -116,16 +122,22 @@ public class ShopScreen : MonoBehaviour
         switch (randSpecial)
         {
             case 0: // potionLimit
-                return $"A magic charm that lets you drink one more potion per room before becoming sick. \n\nWorth {value} gold.";
+                return $"A magic charm that lets you drink one more potion per room before becoming sick. \n\nWorth {item.value} gold.";
 
             case 1: // fireball
-                return $"A disposable fireball scroll which destroys the selected and adjacent enemeis. \n\nWorth {value} gold.";
+                return $"A disposable fireball scroll which destroys the selected and adjacent enemeis. \n\nWorth {item.value} gold.";
 
             case 2: // skipLimit
-                return $"Enchanted boots which allow the user to skip past one additional room. \n\nWorth {value} gold.";
+                return $"Enchanted boots which allow the user to skip past one additional room. \n\nWorth {item.value} gold.";
 
             case 3: // rageRecovery
-                return $"A talisman which restores the warrior's rage whenever he reaches 5 or less health (or adds 2 to this limit if already taken). \n\nWorth {value} gold.";
+                return $"A talisman which restores the warrior's rage whenever he reaches 5 or less health (or adds 2 to this limit if already taken). \n\nWorth {item.value} gold.";
+
+            case 4: // maxMana
+                float itemRoll = Random.Range(minimumRoll, minimumRoll * 2 + ScoundrelGame.instance.floornum);
+                item.strength = (int)(itemRoll / 3);
+                item.value = (int)itemRoll;
+                return $"More pages for the wizards spellbook which increases his maximum mana by {item.strength}.\n\nWorth {item.value} gold.";
         }
             
         
@@ -201,6 +213,12 @@ public class ShopScreen : MonoBehaviour
                         ScoundrelGame.instance.rageRecovery += 2;
 
                     break;
+
+                    case Specials.maxMana:
+                    ScoundrelGame.instance.IncreaseWizardMaxMana(item.strength);
+                    ScoundrelGame.instance.wizardMana += item.strength;
+
+                    break;
                 }
             break;
         }
@@ -240,4 +258,4 @@ public class ShopItem
 
 }
 
-public enum Specials {potionLimit, fireball, skipLimit, rageRecovery}
+public enum Specials {potionLimit, fireball, skipLimit, rageRecovery, maxMana}

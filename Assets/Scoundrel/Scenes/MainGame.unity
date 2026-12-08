@@ -7802,6 +7802,10 @@ PrefabInstance:
       value: -22
       objectReference: {fileID: 0}
     - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: manaGem
+      value: 
+      objectReference: {fileID: 21300000, guid: 6c1aabc9110b844438cc25b9429c7859, type: 3}
+    - target: {fileID: 3036223892700940092, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
       propertyPath: aceClubs
       value: 
       objectReference: {fileID: 21300000, guid: 073c0ac810de6ee4f89bf53857bd73f7, type: 3}
@@ -7921,6 +7925,10 @@ PrefabInstance:
       propertyPath: m_hasFontAssetChanged
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4958816024674680307, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 6c1aabc9110b844438cc25b9429c7859, type: 3}
     - target: {fileID: 4975487746681307592, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
       propertyPath: m_SizeDelta.y
       value: -70.49999
@@ -8052,6 +8060,18 @@ PrefabInstance:
     - target: {fileID: 6006444638828326775, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
       propertyPath: m_SizeDelta.x
       value: 53.17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6131418589826189748, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6131418589826189748, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    - target: {fileID: 6131418589826189748, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6315585920403221164, guid: d970b053b2571e543a996e71f5ee24e7, type: 3}
       propertyPath: m_text

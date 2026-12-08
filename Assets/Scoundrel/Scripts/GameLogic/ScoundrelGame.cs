@@ -450,6 +450,7 @@ public class ScoundrelGame : MonoBehaviour
             if(--fireballScrolls <= 0)
             {
                 SetButtonActive(fireBallButton, false);
+                SetButtonImagesEnabled(fireBallButton, false);
                 fireBallButton.transform.Find("BottomRight").GetComponent<TMP_Text>().enabled = false;
             }
 
@@ -963,6 +964,7 @@ public class ScoundrelGame : MonoBehaviour
                 gold = 0;
                 potionLimit = 1;
                 SetButtonActive(fireBallButton, false);
+                SetButtonImagesEnabled(fireBallButton, false);
                 fireBallButton.GetComponent<WeaponButton>().isReadied = false;
                 skipLimit = 1;
                 rageRecovery = 0;
@@ -982,7 +984,7 @@ public class ScoundrelGame : MonoBehaviour
             button.transform.GetChild(0).GetComponent<TMP_Text>().enabled = active;
     }
 
-    private void SetButtonImagesEnabled(GameObject button, bool enabled)
+    public void SetButtonImagesEnabled(GameObject button, bool enabled)
     {
         button.GetComponent<Image>().enabled = enabled;
 

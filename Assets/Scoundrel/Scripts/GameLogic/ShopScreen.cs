@@ -182,6 +182,7 @@ public class ShopScreen : MonoBehaviour
 
                     case Specials.fireball:
                     ScoundrelGame.instance.SetButtonActive(ScoundrelGame.instance.fireBallButton, true);
+                    ScoundrelGame.instance.SetButtonImagesEnabled(ScoundrelGame.instance.fireBallButton, true);
                     ScoundrelGame.instance.fireballScrolls++;
                     ScoundrelGame.instance.SetButtonCornerText(ScoundrelGame.instance.fireBallButton, $"{ScoundrelGame.instance.fireballScrolls}");
 

@@ -400,7 +400,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 682958008341617590}
         m_TargetAssemblyTypeName: WeaponButton, Assembly-CSharp
-        m_MethodName: weaponSelected
+        m_MethodName: WeaponSelected
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

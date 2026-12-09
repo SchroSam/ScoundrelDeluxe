@@ -11,21 +11,26 @@ public class MainMenu : MonoBehaviour
     private GameObject howToPlayCanvas;
     private GameObject swoosh;
     private float origSwooshX;
+    private GameObject mobileUI;
     //private float origSwooshScaleX;
 
     void Start()
     {
+        mobileUI = GameObject.Find("MobileUI");
+
         #if UNITY_ANDROID
         Application.targetFrameRate = 60;
 
         #else
         QualitySettings.vSyncCount = 1;
-
+        mobileUI.SetActive(false);
         #endif
 
         howToPlayCanvas = GameObject.Find("HowToPlayCanvas");
         newGameButton = GameObject.Find("NewGameButton");
         swoosh = GameObject.Find("Swoosh");
+        
+        
 
         AudioPlayer.instance.PlayMusic("14 - Tales of Firelight Town");
     }

@@ -5,6 +5,7 @@ public class Cam : MonoBehaviour
 // Use this for initialization
     void Start () 
     {
+        #if !UNITY_ANDROID
         float targetaspect = 16.0f / 9.0f;
 
         // determine the game window's current aspect ratio
@@ -41,11 +42,7 @@ public class Cam : MonoBehaviour
 
             camera.rect = rect;
         }
+        #endif
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 }

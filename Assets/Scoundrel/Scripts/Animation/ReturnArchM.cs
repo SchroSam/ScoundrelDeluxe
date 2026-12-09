@@ -8,7 +8,7 @@ public class ReturnArchM : MonoBehaviour, IPointerEnterHandler
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
 
-    public void OnPointerEnter(PointerEventData eventData)
+    public void OnPointerEnter(PointerEventData eventData = null)
     {
         #if UNITY_ANDROID
         archToolTips[ArchToolTip.whoIndex].GetComponent<ArchToolTip>().ReturnTip();

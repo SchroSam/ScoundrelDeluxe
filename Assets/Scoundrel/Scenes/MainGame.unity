@@ -415,7 +415,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8416ae7822ad00e45b0df2c9920764be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArchToolTip
-  whoAmI: 0
+  whoAmI: 1
   toolTipObj: {fileID: 412119003}
   endPosX: -96.7
   duration: 0.5
@@ -5365,7 +5365,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8416ae7822ad00e45b0df2c9920764be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArchToolTip
-  whoAmI: 0
+  whoAmI: 2
   toolTipObj: {fileID: 1515286367}
   endPosX: 0
   duration: 0.5
@@ -8316,7 +8316,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8416ae7822ad00e45b0df2c9920764be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArchToolTip
-  whoAmI: 0
+  whoAmI: 3
   toolTipObj: {fileID: 313144885}
   endPosX: 58.5
   duration: 0.5

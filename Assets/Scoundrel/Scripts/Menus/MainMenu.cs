@@ -11,10 +11,18 @@ public class MainMenu : MonoBehaviour
     private GameObject howToPlayCanvas;
     private GameObject swoosh;
     private float origSwooshX;
+    //private float origSwooshScaleX;
 
     void Start()
     {
+        #if UNITY_ANDROID
+        Application.targetFrameRate = 60;
+
+        #else
         QualitySettings.vSyncCount = 1;
+
+        #endif
+
         howToPlayCanvas = GameObject.Find("HowToPlayCanvas");
         newGameButton = GameObject.Find("NewGameButton");
         swoosh = GameObject.Find("Swoosh");
@@ -59,13 +67,22 @@ public class MainMenu : MonoBehaviour
 
     public void StartGame(Archetype p)
     {
+        #if UNITY_ANDROID
+        FindFirstObjectByType<ReturnArchM>().OnPointerEnter();
+        #endif
+
         origSwooshX = swoosh.transform.position.x;
+        //origSwooshScaleX = swoosh.transform.localScale.x;
         swoosh.GetComponent<Image>().enabled = true;
 
         AudioPlayer.instance.StopMusic();
         AudioPlayer.instance.PlaySFX("Start");
-        
-        swoosh.transform.DOLocalMoveX(-222.0f, 1.8f).OnComplete(()=> 
+
+        Sequence sq = DOTween.Sequence();
+
+        sq.Append(swoosh.transform.DOLocalMoveX(-222.0f, 1.8f));
+
+        sq.Join(swoosh.transform.DOScaleX(2f, 1.8f).OnComplete(()=> 
         {
             // turn main menu off and game screen on
             GetComponent<Canvas>().enabled = false;
@@ -77,9 +94,12 @@ public class MainMenu : MonoBehaviour
             // assign player archetype
             ScoundrelGame.instance.ChooseArch(p);
             newGameButton.GetComponent<Button>().interactable = true;
+
+            //Reset swoosh
             swoosh.GetComponent<Image>().enabled = false;
             swoosh.transform.position = new Vector3(origSwooshX, swoosh.transform.position.y, swoosh.transform.position.z);
-        });
+            swoosh.transform.localScale = new Vector3(1, 1, 1);
+        }));
 
         
     }

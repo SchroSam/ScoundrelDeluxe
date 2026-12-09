@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using DG.Tweening;
 
 [System.Serializable]
 public enum Archetype{Knight, Wizard, Elf, Warrior}
@@ -8,12 +9,17 @@ public class MainMenu : MonoBehaviour
 {
     private GameObject newGameButton;
     private GameObject howToPlayCanvas;
+    private GameObject swoosh;
+    private float origSwooshX;
 
     void Start()
     {
         QualitySettings.vSyncCount = 1;
         howToPlayCanvas = GameObject.Find("HowToPlayCanvas");
         newGameButton = GameObject.Find("NewGameButton");
+        swoosh = GameObject.Find("Swoosh");
+
+        AudioPlayer.instance.PlayMusic("14 - Tales of Firelight Town");
     }
 
     public void HowToPlay(string menuName)
@@ -53,16 +59,29 @@ public class MainMenu : MonoBehaviour
 
     public void StartGame(Archetype p)
     {
-        // turn main menu off and game screen on
-        GetComponent<Canvas>().enabled = false;
-        GameObject.Find("GameCanvas").GetComponent<Canvas>().enabled = true;
-        //GameObject.Find("GameCanvas").GetComponent<AudioSource>().Play();
-        AudioPlayer.instance.PlayMusic(AudioPlayer.instance.musicClips[Random.Range(1, 5)].clip.name);
-        
+        origSwooshX = swoosh.transform.position.x;
+        swoosh.GetComponent<Image>().enabled = true;
 
-        // assign player archetype
-        ScoundrelGame.instance.ChooseArch(p);
-        newGameButton.GetComponent<Button>().interactable = true;
+        AudioPlayer.instance.StopMusic();
+        AudioPlayer.instance.PlaySFX("Start");
+        
+        swoosh.transform.DOLocalMoveX(-222.0f, 1.8f).OnComplete(()=> 
+        {
+            // turn main menu off and game screen on
+            GetComponent<Canvas>().enabled = false;
+            GameObject.Find("GameCanvas").GetComponent<Canvas>().enabled = true;
+            //GameObject.Find("GameCanvas").GetComponent<AudioSource>().Play();
+            
+            AudioPlayer.instance.PlayMusic(AudioPlayer.instance.musicClips[Random.Range(1, 5)].clip.name);
+
+            // assign player archetype
+            ScoundrelGame.instance.ChooseArch(p);
+            newGameButton.GetComponent<Button>().interactable = true;
+            swoosh.GetComponent<Image>().enabled = false;
+            swoosh.transform.position = new Vector3(origSwooshX, swoosh.transform.position.y, swoosh.transform.position.z);
+        });
+
+        
     }
 
 

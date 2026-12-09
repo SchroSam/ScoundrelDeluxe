@@ -33,7 +33,10 @@ public class HowToPlayMenu : MonoBehaviour
         AudioPlayer.instance.StopMusic();
 
         if(menuFrom == Menu.MainMenu)
+        {
             GameObject.Find("StartCanvas").GetComponent<Canvas>().enabled = true;
+            AudioPlayer.instance.PlayMusic("14 - Tales of Firelight Town");
+        }
         else if(menuFrom == Menu.GameCanvas)
         {
             GameObject.Find("GameCanvas").GetComponent<Canvas>().enabled = true;

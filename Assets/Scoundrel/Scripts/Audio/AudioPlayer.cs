@@ -42,7 +42,8 @@ public class AudioPlayer : MonoBehaviour
                 new Sound(Resources.Load<AudioClip>("Audio/Music/09 - Battle 2")),
                 new Sound(Resources.Load<AudioClip>("Audio/Music/05 - Battle 1")),
                 new Sound(Resources.Load<AudioClip>("Audio/Music/13 - Decisive Battle 1 - Don't Be Afraid")),
-                new Sound(Resources.Load<AudioClip>("Audio/Music/17 - Decisive Battle 2 - The Calamity"))
+                new Sound(Resources.Load<AudioClip>("Audio/Music/17 - Decisive Battle 2 - The Calamity")),
+                new Sound(Resources.Load<AudioClip>("Audio/Music/14 - Tales of Firelight Town"))
 
             };
 
@@ -59,7 +60,8 @@ public class AudioPlayer : MonoBehaviour
                 new Sound(Resources.Load<AudioClip>("Audio/SFX/Coins-04")),
                 new Sound(Resources.Load<AudioClip>("Audio/SFX/Coins-05")),
                 new Sound(Resources.Load<AudioClip>("Audio/SFX/Rage")),
-                new Sound(Resources.Load<AudioClip>("Audio/SFX/Fireball"))
+                new Sound(Resources.Load<AudioClip>("Audio/SFX/Fireball")),
+                new Sound(Resources.Load<AudioClip>("Audio/SFX/Start"))
             };
 
             instance = this;

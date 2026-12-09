@@ -971,6 +971,7 @@ public class ScoundrelGame : MonoBehaviour
                 weaponButton.GetComponent<Image>().color = Color.grey;
                 SetButtonImagesEnabled(weaponButton, false);
                 AudioPlayer.instance.StopMusic();
+                AudioPlayer.instance.PlayMusic("14 - Tales of Firelight Town");
                 gold = 0;
                 potionLimit = 1;
                 SetButtonActive(fireBallButton, false);

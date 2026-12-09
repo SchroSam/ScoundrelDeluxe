@@ -12,6 +12,16 @@ public class ShopScreen : MonoBehaviour
     private int randSpecial;
     private List<Specials> currentSpecials = new List<Specials>();
 
+    public Sprite healthUp;
+    public Sprite healingPot;
+    public Sprite attack;
+    public Sprite weapon;
+    public Sprite rage;
+    public Sprite magic;
+    public Sprite fireball;
+    public Sprite boots;
+    public Sprite potLimit;
+
 
     public void GenerateItems()
     {
@@ -75,7 +85,7 @@ public class ShopScreen : MonoBehaviour
             if(itemStats[i].strength <= 0)
                 itemStats[i].strength = 1;
 
-            items[i].transform.GetChild(1).GetComponent<TMP_Text>().text = DescribeItem(itemStats[i]);
+            items[i].transform.GetChild(1).GetComponent<TMP_Text>().text = DescribeItem(itemStats[i], items[i].transform.Find("CenterFill").GetComponent<Image>());
             items[i].GetComponent<Button>().interactable = true;
 
             if(type == ItemType.Special)
@@ -83,30 +93,34 @@ public class ShopScreen : MonoBehaviour
         }
     }
 
-    public string DescribeItem(ShopItem item)
+    public string DescribeItem(ShopItem item, Image imageRef)
     {
         switch (item.type)
         {
             case ItemType.Health:
-                return $"A fortifying draught which increases your max health by {item.strength}.\n\nWorth {item.value} gold.";
+                imageRef.sprite = healthUp;
+                return $"An improved armor which increases your max health by {item.strength}.\n\nWorth {item.value} gold.";
 
             case ItemType.Attack:
-                return $"A magic charm which reduces the strength of all monsters currently in the deck by {item.strength}.\n\nWorth {item.value} gold.";
+                imageRef.sprite = attack;
+                return $"A ranger's notes which reduces the strength of all monsters currently in the deck by {item.strength}.\n\nWorth {item.value} gold.";
 
             case ItemType.PotionCard:
+                imageRef.sprite = healingPot;
                 return $"Adds a healing potion of value {item.strength} to the deck permanently.\n\nWorth {item.value} gold.";
 
             case ItemType.WeaponCard:
+                imageRef.sprite = weapon;
                 return $"Add a weapon card of strength {item.strength} to the deck permanently.\n\nWorth {item.value} gold.";
 
             case ItemType.Special:
-                return GetSpecialDescription(item);
+                return GetSpecialDescription(item, imageRef);
         }
 
         return "ERROR DESCRIPTION";
     }
 
-    public string GetSpecialDescription(ShopItem item)
+    public string GetSpecialDescription(ShopItem item, Image imageRef)
     {
         if(ScoundrelGame.instance.player == Archetype.Wizard)
         {
@@ -122,22 +136,27 @@ public class ShopScreen : MonoBehaviour
         switch (randSpecial)
         {
             case 0: // potionLimit
+                imageRef.sprite = potLimit;
                 return $"A magic charm that lets you drink one more potion per room before becoming sick. \n\nWorth {item.value} gold.";
 
             case 1: // fireball
+                imageRef.sprite = fireball;
                 return $"A disposable fireball scroll which destroys the selected and adjacent enemeis. \n\nWorth {item.value} gold.";
 
             case 2: // skipLimit
-                return $"Enchanted boots which allow the user to skip past one additional room. \n\nWorth {item.value} gold.";
+                imageRef.sprite = boots;
+                return $"An ancient oriflamme which allow the user to skip past one additional room. \n\nWorth {item.value} gold.";
 
             case 3: // rageRecovery
+                imageRef.sprite = rage;
                 return $"A talisman which restores the warrior's rage whenever he reaches 5 or less health (or adds 2 to this limit if already taken). \n\nWorth {item.value} gold.";
 
             case 4: // maxMana
+                imageRef.sprite = magic;
                 float itemRoll = Random.Range(minimumRoll, minimumRoll * 2 + ScoundrelGame.instance.floornum);
                 item.strength = (int)(itemRoll / 3);
                 item.value = (int)itemRoll;
-                return $"More pages for the wizards spellbook which increases his maximum mana by {item.strength}.\n\nWorth {item.value} gold.";
+                return $"More pages for the wizard's spellbook which increases his maximum mana by {item.strength}.\n\nWorth {item.value} gold.";
         }
             
         

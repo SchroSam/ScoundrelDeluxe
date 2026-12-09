@@ -8723,6 +8723,10 @@ PrefabInstance:
       propertyPath: m_Transition
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 930754171190025275, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
+      propertyPath: m_Value
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 1355557062323799270, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -8877,7 +8881,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5706172695932783435, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_Value
-      value: 0
+      value: -5
       objectReference: {fileID: 0}
     - target: {fileID: 5706172695932783435, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_MaxValue

@@ -17,7 +17,7 @@ public class ScoundrelGame : MonoBehaviour
     public int elfWeaponDamage = 14;
     //public bool usingWeapon = false;
     public int wizardMana = 0;
-    private int wizardMaxMana = 15;
+    public int wizardMaxMana = 15;
     private float displayedWizardMana;
     private Tween wizardManaTween;
     public int potionLimit = 1;
@@ -415,7 +415,10 @@ public class ScoundrelGame : MonoBehaviour
             };
 
             if(usingFireball)
+            {
+                AudioPlayer.instance.PlaySFX("Fireball");
                 onAttackComplete();
+            }
             else
                 AnimateMonsterAttack(cardO, onAttackComplete);
             return;
@@ -452,6 +455,7 @@ public class ScoundrelGame : MonoBehaviour
                 SetButtonActive(fireBallButton, false);
                 SetButtonImagesEnabled(fireBallButton, false);
                 fireBallButton.transform.Find("BottomRight").GetComponent<TMP_Text>().enabled = false;
+                fireBallButton.transform.Find("TopLeft").GetComponent<TMP_Text>().enabled = false;
             }
 
             SetButtonCornerText(fireBallButton, $"{fireballScrolls}");
@@ -624,7 +628,10 @@ public class ScoundrelGame : MonoBehaviour
         Color onColor;
 
         if(weaponSelected.isFireBall)
+        {
             onColor = Color.red;
+            AudioPlayer.instance.PlaySFX("Fireball");
+        }
         else if(player != Archetype.Wizard)
             onColor = Color.green;
         else
@@ -726,11 +733,6 @@ public class ScoundrelGame : MonoBehaviour
         healthBar.value = (float)health/maxHealth;
     }
 
-    public void IncreaseWizardMaxMana(int amount)
-    {
-        wizardMaxMana += amount;
-    }
-
     void FightMonsterFireball(Card card)
     {
         bool leftMonster = false;
@@ -801,6 +803,8 @@ public class ScoundrelGame : MonoBehaviour
 
     public void Rage()
     {
+        AudioPlayer.instance.PlaySFX("Rage");
+
         int numSpotsFilled = 4;
         rageUsed = true;
 

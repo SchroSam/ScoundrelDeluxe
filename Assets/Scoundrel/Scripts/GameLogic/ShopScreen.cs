@@ -215,7 +215,7 @@ public class ShopScreen : MonoBehaviour
                     break;
 
                     case Specials.maxMana:
-                    ScoundrelGame.instance.IncreaseWizardMaxMana(item.strength);
+                    ScoundrelGame.instance.wizardMaxMana += item.strength;
                     ScoundrelGame.instance.wizardMana += item.strength;
 
                     break;

@@ -66,6 +66,8 @@ public class ScoundrelGame : MonoBehaviour
     public Sprite warriorCard;
     private GameObject classImage;
     public GameObject DiscardDestination;
+    public GameObject newGameButton;
+
     [Range(0.25f, 1f)]
     public float animSpeedMod = 1.0f;
     void Awake()
@@ -922,6 +924,8 @@ public class ScoundrelGame : MonoBehaviour
         endGreyOut.GetComponent<Image>().enabled = true;
         winLoseText.text = loseMessage;
         winLoseText.enabled = true;
+        SetButtonActive(newGameButton, true);
+        newGameButton.transform.GetChild(0).GetComponent<TMP_Text>().enabled = true;
 
         Button[] buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
 
@@ -937,6 +941,9 @@ public class ScoundrelGame : MonoBehaviour
         if(GameObject.Find("StartCanvas").GetComponent<Canvas>().enabled == false)
         {
             endGreyOut.GetComponent<Image>().enabled = false;
+            SetButtonActive(newGameButton, false);
+            newGameButton.transform.GetChild(0).GetComponent<TMP_Text>().enabled = false;
+
             Button[] buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
 
             foreach (Button button in buttons)

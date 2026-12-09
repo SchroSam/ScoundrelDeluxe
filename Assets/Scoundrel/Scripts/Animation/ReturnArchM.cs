@@ -11,7 +11,7 @@ public class ReturnArchM : MonoBehaviour, IPointerEnterHandler
     public void OnPointerEnter(PointerEventData eventData)
     {
         #if UNITY_ANDROID
-        archToolTips[ArchToolTip.whoIndex].GetComponent<ArchToolTip>().OnPointerExit(eventData);
+        archToolTips[ArchToolTip.whoIndex].GetComponent<ArchToolTip>().ReturnTip();
         #endif
     }
 }

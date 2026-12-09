@@ -30,8 +30,13 @@ public class PauseMenu : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Alpha1))
         {
-            GetComponent<Canvas>().enabled = !GetComponent<Canvas>().enabled;
+            TogglePause();
         }
+    }
+
+    public void TogglePause()
+    {
+        GetComponent<Canvas>().enabled = !GetComponent<Canvas>().enabled;
     }
 
     public void QuitToDesktop()

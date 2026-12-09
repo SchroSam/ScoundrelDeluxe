@@ -16,6 +16,7 @@ public class ArchToolTip : MonoBehaviour,
     public float endPosX;
     public float duration = 0.5f;
     public bool primary = true;
+    public Button revealButton;
 
     void Awake()
     {
@@ -34,9 +35,14 @@ public class ArchToolTip : MonoBehaviour,
 
         if(!primary)
             origPosX = transform.position.x;
+
+        #if UNITY_ANDROID
+        if(revealButton != null)
+            revealButton.enabled = true;
+        #endif
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
+    public void RevealTip()
     {
         if(primary && !animStarted)
         {
@@ -47,8 +53,25 @@ public class ArchToolTip : MonoBehaviour,
             toolTipObj.transform.DOMoveX(endPosX, duration);
         }
     }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        #if !UNITY_ANDROID
+        Debug.LogWarning("pointEnter");
+        RevealTip();
+        #endif
+    }
+    
     
     public void OnPointerExit(PointerEventData eventData)
+    {
+        #if !UNITY_ANDROID
+        Debug.LogWarning("pointExit");
+        ReturnTip();
+        #endif
+    }
+
+    public void ReturnTip()
     {
         if(!primary)
         {

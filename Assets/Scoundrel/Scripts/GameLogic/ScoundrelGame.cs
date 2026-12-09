@@ -822,6 +822,9 @@ public class ScoundrelGame : MonoBehaviour
 
             foreach(GameObject obj in cardsObj)
             {
+                if(obj.GetComponent<CardOnObj>().card.suit == Suit.Spades || obj.GetComponent<CardOnObj>().card.suit == Suit.Clubs)
+                    monstersSlain.Add(obj.GetComponent<CardOnObj>().card);
+
                 Destroy(obj);
             }
 

@@ -8,6 +8,8 @@ public class ArchToolTip : MonoBehaviour,
     IPointerExitHandler
 {
     public static bool animStarted = false;
+    public int whoAmI;
+    public static int whoIndex;
     public GameObject toolTipObj;
     private Image GreyOut;
     private float origPosX;
@@ -38,6 +40,7 @@ public class ArchToolTip : MonoBehaviour,
     {
         if(primary && !animStarted)
         {
+            whoIndex = whoAmI;
             animStarted = true;
             GreyOut.enabled = true;
             GreyOut.DOFade(0.8f, duration);

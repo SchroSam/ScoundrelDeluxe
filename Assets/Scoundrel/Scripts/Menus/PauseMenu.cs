@@ -8,7 +8,7 @@ public class PauseMenu : MonoBehaviour
     private Slider musicVolumeSlider;
     private Slider sfxVolumeSlider;
     private Slider animSpeedSlider;
-
+    private GameObject quitButton;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -17,6 +17,12 @@ public class PauseMenu : MonoBehaviour
         musicVolumeSlider = GameObject.Find("VolumeSlider").GetComponent<Slider>();
         sfxVolumeSlider = GameObject.Find("SFXSlider").GetComponent<Slider>();
         animSpeedSlider = GameObject.Find("AnimSpeed").GetComponent<Slider>();
+
+        #if UNITY_EDITOR || !UNITY_WEBGL
+        quitButton = GameObject.Find("QuitButton");
+        quitButton.GetComponent<Button>().interactable = true;
+
+        #endif
     }
 
     // Update is called once per frame

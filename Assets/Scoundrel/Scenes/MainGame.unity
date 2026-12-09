@@ -415,6 +415,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8416ae7822ad00e45b0df2c9920764be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArchToolTip
+  whoAmI: 0
   toolTipObj: {fileID: 412119003}
   endPosX: -96.7
   duration: 0.5
@@ -991,6 +992,7 @@ GameObject:
   - component: {fileID: 226607404}
   - component: {fileID: 226607406}
   - component: {fileID: 226607405}
+  - component: {fileID: 226607407}
   m_Layer: 5
   m_Name: GreyOut
   m_TagString: Untagged
@@ -1055,6 +1057,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 226607403}
   m_CullTransparentMesh: 1
+--- !u!114 &226607407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 226607403}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 188cd58dc9b9589408d578725b6bc9c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReturnArchM
+  archToolTips:
+  - {fileID: 1012292940}
+  - {fileID: 412119004}
+  - {fileID: 1515286369}
+  - {fileID: 313144887}
 --- !u!1 &238859213
 GameObject:
   m_ObjectHideFlags: 0
@@ -1606,6 +1625,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8416ae7822ad00e45b0df2c9920764be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArchToolTip
+  whoAmI: 3
   toolTipObj: {fileID: 2053238184}
   endPosX: 0
   duration: 0.5
@@ -1998,6 +2018,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8416ae7822ad00e45b0df2c9920764be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArchToolTip
+  whoAmI: 1
   toolTipObj: {fileID: 111029163}
   endPosX: 0
   duration: 0.5
@@ -4091,6 +4112,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8416ae7822ad00e45b0df2c9920764be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArchToolTip
+  whoAmI: 0
   toolTipObj: {fileID: 6996731560300136659}
   endPosX: 0
   duration: 0.5
@@ -5191,6 +5213,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8416ae7822ad00e45b0df2c9920764be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArchToolTip
+  whoAmI: 0
   toolTipObj: {fileID: 1515286367}
   endPosX: 0
   duration: 0.5
@@ -5862,6 +5885,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8416ae7822ad00e45b0df2c9920764be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArchToolTip
+  whoAmI: 2
   toolTipObj: {fileID: 1271791636}
   endPosX: 0
   duration: 0.5
@@ -7622,6 +7646,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8416ae7822ad00e45b0df2c9920764be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArchToolTip
+  whoAmI: 0
   toolTipObj: {fileID: 313144885}
   endPosX: 58.5
   duration: 0.5
@@ -9099,6 +9124,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8416ae7822ad00e45b0df2c9920764be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArchToolTip
+  whoAmI: 0
   toolTipObj: {fileID: 1012292939}
   endPosX: -102.1068
   duration: 0.5
@@ -9112,8 +9138,16 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 640860165229279992, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 640860165229279992, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_Transition
-      value: 3
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 640860165229279992, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
+      propertyPath: m_Interactable
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 930754171190025275, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_Value
@@ -9249,11 +9283,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3787415220571930060, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4114563508141251928, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 10
+      value: 90.42
       objectReference: {fileID: 0}
     - target: {fileID: 4538882428834324602, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_Camera
@@ -9343,6 +9377,14 @@ PrefabInstance:
       propertyPath: m_AnchorMin.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6478288260762935780, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 205
+      objectReference: {fileID: 0}
+    - target: {fileID: 6478288260762935780, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -62.6
+      objectReference: {fileID: 0}
     - target: {fileID: 6511194014699558896, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_Name
       value: SVolumeText
@@ -9354,6 +9396,10 @@ PrefabInstance:
     - target: {fileID: 7849136511045770371, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8822029172758081250, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8846001469331598508, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_Name

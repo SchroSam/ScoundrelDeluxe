@@ -8959,7 +8959,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5706172695932783435, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_Value
-      value: -5
+      value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 5706172695932783435, guid: 3fb7a93b00b93d44aa63eda6ed08896f, type: 3}
       propertyPath: m_MaxValue

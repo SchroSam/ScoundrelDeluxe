@@ -3,14 +3,16 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 using DG.Tweening;
+using Unity.Scripting.LifecycleManagement;
 
 // the top of the deck is the last element in cards
-public class Deck : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class Deck : MonoBehaviour
 {
     public static Deck instance;
     public GameObject cardPrefab;
     public List<Card> cards;
-    public static List<Card> fullDeck;
+    public static List<Card> fullDeck = new List<Card>();
     public List<RectTransform> slotPositions;
     public List<bool> slotsUsed = new List<bool> {false, false, false, false};
     public List<GameObject> cardsOnBoard = new List<GameObject> {null, null, null, null};

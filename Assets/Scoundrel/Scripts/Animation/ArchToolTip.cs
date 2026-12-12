@@ -2,12 +2,14 @@ using UnityEngine;
 using DG.Tweening;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
-public class ArchToolTip : MonoBehaviour,
+[AutoStaticsCleanup]
+public partial class ArchToolTip : MonoBehaviour,
     IPointerEnterHandler,
     IPointerExitHandler
 {
-    public static bool animStarted = false;
+    public static bool animStarted;
     public int whoAmI;
     public static int whoIndex;
     public GameObject toolTipObj;

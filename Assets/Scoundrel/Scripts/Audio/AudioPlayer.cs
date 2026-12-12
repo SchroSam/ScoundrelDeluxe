@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 [System.Serializable]
@@ -19,7 +20,8 @@ public class Sound
 }
 
 
-public class AudioPlayer : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class AudioPlayer : MonoBehaviour
 {
     public static AudioPlayer instance;
 

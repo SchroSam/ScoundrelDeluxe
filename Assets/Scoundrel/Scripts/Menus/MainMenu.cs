@@ -73,7 +73,7 @@ public class MainMenu : MonoBehaviour
     public void StartGame(Archetype p)
     {
         #if UNITY_ANDROID
-        FindFirstObjectByType<ReturnArchM>().OnPointerEnter();
+        FindAnyObjectByType<ReturnArchM>().OnPointerEnter();
         #endif
 
         origSwooshX = swoosh.transform.position.x;

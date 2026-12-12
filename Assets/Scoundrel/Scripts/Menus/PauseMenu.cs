@@ -13,7 +13,7 @@ public class PauseMenu : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        mixer = FindFirstObjectByType<MixerController>();
+        mixer = FindAnyObjectByType<MixerController>();
         musicVolumeSlider = GameObject.Find("VolumeSlider").GetComponent<Slider>();
         sfxVolumeSlider = GameObject.Find("SFXSlider").GetComponent<Slider>();
         animSpeedSlider = GameObject.Find("AnimSpeed").GetComponent<Slider>();

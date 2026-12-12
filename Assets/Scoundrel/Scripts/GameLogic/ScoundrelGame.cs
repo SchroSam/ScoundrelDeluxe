@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.UI;
 
-public class ScoundrelGame : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class ScoundrelGame : MonoBehaviour
 {
     public static ScoundrelGame instance;    
     public int health = 20;
@@ -27,7 +29,6 @@ public class ScoundrelGame : MonoBehaviour
     public int rageRecovery = 0;
     public Archetype player;
     private List<Card> monstersSlain;
-    public Deck deck;
     public TMP_Text healthText;
     public Slider healthBar;
     private TMP_Text damageText;
@@ -85,9 +86,6 @@ public class ScoundrelGame : MonoBehaviour
     }
     void StartGame()
     {
-        if(deck == null)
-            deck = FindFirstObjectByType<Deck>();
-
         // GameObject.Find("Name").GetComponent<TMP_Text>().text = playerName;
 
         if(healthText == null)
@@ -107,7 +105,7 @@ public class ScoundrelGame : MonoBehaviour
             shopButton = GameObject.Find("NextFloorButton");
 
         if(shop == null)
-            shop = FindFirstObjectByType<ShopScreen>();
+            shop = FindAnyObjectByType<ShopScreen>();
 
         if(fireBallButton == null)
             fireBallButton = GameObject.Find("FireBall");
@@ -120,8 +118,8 @@ public class ScoundrelGame : MonoBehaviour
 
         healthBar.value = (float)health/maxHealth;
         
-        deck.CreateNew52();
-        deck.RemoveTopN(52 - startingDeckSize);
+        Deck.instance.CreateNew52();
+        Deck.instance.RemoveTopN(52 - startingDeckSize);
         NewRoom();
     }
 
@@ -306,7 +304,6 @@ public class ScoundrelGame : MonoBehaviour
 
                 //healthText.text = $"Health: {health}/{maxHealth}";
                 AnimateHealthUI(health);
-                healthBar.value = (float)health/maxHealth;
 
                 cardPickupAnimating = true;
                 AnimatePotionUse(cardO, () =>
@@ -478,8 +475,8 @@ public class ScoundrelGame : MonoBehaviour
     private void CompleteCardSelection(CardOnObj cardO)
     {
         // removing card once done with it
-        deck.slotsUsed[cardO.card.slotIndex] = false;
-        deck.cardsOnBoard[cardO.card.slotIndex] = null;
+        Deck.instance.slotsUsed[cardO.card.slotIndex] = false;
+        Deck.instance.cardsOnBoard[cardO.card.slotIndex] = null;
 
         cardO.DOKill();
         Destroy(cardO.gameObject);
@@ -490,7 +487,7 @@ public class ScoundrelGame : MonoBehaviour
             // determine if the room has been cleared
             int numSpotsFilled = 4;
 
-            foreach(bool spotFilled in deck.slotsUsed)
+            foreach(bool spotFilled in Deck.instance.slotsUsed)
             {
                 if(spotFilled == false)
                     numSpotsFilled--;
@@ -572,14 +569,14 @@ public class ScoundrelGame : MonoBehaviour
 
         int numSpotsFilled = 4;
 
-        foreach(bool spotFilled in deck.slotsUsed)
+        foreach(bool spotFilled in Deck.instance.slotsUsed)
         {
             if(spotFilled == false)
                 numSpotsFilled--;
         }
 
         // win!
-        if(deck.cards.Count + numSpotsFilled < 4)
+        if(Deck.instance.cards.Count + numSpotsFilled < 4)
         {
             WinRound();
         }
@@ -601,7 +598,7 @@ public class ScoundrelGame : MonoBehaviour
 
             }
 
-            deck.FillSpots();
+            Deck.instance.FillSpots();
         }
     }
 
@@ -613,12 +610,12 @@ public class ScoundrelGame : MonoBehaviour
             skipButton.GetComponent<Button>().interactable = false;
 
         //I HAVE NO IDEA WHAT'S MESSING UP SKIP ON FIRST ROUND
-        //deck.done = false;
+        //Deck.instance.done = false;
 
-        deck.TuckCards();
-        //Debug.Log($"Cards in deck after tuck: {deck.cards.Count}");
+        Deck.instance.TuckCards();
+        //Debug.Log($"Cards in deck after tuck: {Deck.instance.cards.Count}");
 
-        //while(!deck.done);
+        //while(!Deck.instance.done);
 
         
 
@@ -672,7 +669,6 @@ public class ScoundrelGame : MonoBehaviour
 
         //healthText.text = $"Health: {health}/{maxHealth}";
         AnimateHealthUI(health);
-        healthBar.value = (float)health/maxHealth;
 
         if(player == Archetype.Warrior && startingHealth > rageRecovery && health <= rageRecovery)
         {
@@ -702,7 +698,6 @@ public class ScoundrelGame : MonoBehaviour
         }
 
         AnimateHealthUI(health);
-        healthBar.value = (float)health/maxHealth;
 
         if(player == Archetype.Warrior && startingHealth > rageRecovery && health <= rageRecovery)
         {
@@ -732,7 +727,6 @@ public class ScoundrelGame : MonoBehaviour
 
         monstersSlain.Add(card);
         AnimateHealthUI(health);
-        healthBar.value = (float)health/maxHealth;
     }
 
     void FightMonsterFireball(Card card)
@@ -742,22 +736,22 @@ public class ScoundrelGame : MonoBehaviour
 
         int startingHealth = health;
 
-        if(card.slotIndex - 1 != -1 && deck.cardsOnBoard[card.slotIndex - 1] != null && (deck.cardsOnBoard[card.slotIndex - 1].GetComponent<CardOnObj>().card.suit == Suit.Clubs || deck.cardsOnBoard[card.slotIndex - 1].GetComponent<CardOnObj>().card.suit == Suit.Spades))
+        if(card.slotIndex - 1 != -1 && Deck.instance.cardsOnBoard[card.slotIndex - 1] != null && (Deck.instance.cardsOnBoard[card.slotIndex - 1].GetComponent<CardOnObj>().card.suit == Suit.Clubs || Deck.instance.cardsOnBoard[card.slotIndex - 1].GetComponent<CardOnObj>().card.suit == Suit.Spades))
             leftMonster = true;
-        if(card.slotIndex + 1 != 4 && deck.cardsOnBoard[card.slotIndex + 1] != null && (deck.cardsOnBoard[card.slotIndex + 1].GetComponent<CardOnObj>().card.suit == Suit.Clubs || deck.cardsOnBoard[card.slotIndex + 1].GetComponent<CardOnObj>().card.suit == Suit.Spades))
+        if(card.slotIndex + 1 != 4 && Deck.instance.cardsOnBoard[card.slotIndex + 1] != null && (Deck.instance.cardsOnBoard[card.slotIndex + 1].GetComponent<CardOnObj>().card.suit == Suit.Clubs || Deck.instance.cardsOnBoard[card.slotIndex + 1].GetComponent<CardOnObj>().card.suit == Suit.Spades))
             rightMonster = true;
 
         // Card biggestMonster = card;
 
         // if(leftMonster)
         // {
-        //     if(deck.cardsOnBoard[card.slotIndex - 1].GetComponent<CardOnObj>().card.value > biggestMonster.value)
-        //         biggestMonster = deck.cardsOnBoard[card.slotIndex - 1].GetComponent<CardOnObj>().card;
+        //     if(Deck.instance.cardsOnBoard[card.slotIndex - 1].GetComponent<CardOnObj>().card.value > biggestMonster.value)
+        //         biggestMonster = Deck.instance.cardsOnBoard[card.slotIndex - 1].GetComponent<CardOnObj>().card;
         // }
         // if(rightMonster)
         // {
-        //     if(deck.cardsOnBoard[card.slotIndex + 1].GetComponent<CardOnObj>().card.value > biggestMonster.value)
-        //         biggestMonster = deck.cardsOnBoard[card.slotIndex + 1].GetComponent<CardOnObj>().card;
+        //     if(Deck.instance.cardsOnBoard[card.slotIndex + 1].GetComponent<CardOnObj>().card.value > biggestMonster.value)
+        //         biggestMonster = Deck.instance.cardsOnBoard[card.slotIndex + 1].GetComponent<CardOnObj>().card;
         // }
 
         // int difference = biggestMonster.value - wizardMana;
@@ -775,21 +769,20 @@ public class ScoundrelGame : MonoBehaviour
         // spellSlot.transform.GetChild(0).GetComponent<TMP_Text>().text = $"{wizardMana}M";
 
         AnimateHealthUI(health);
-        healthBar.value = (float)health/maxHealth;
 
         if (leftMonster)
         {
-            monstersSlain.Add(deck.cardsOnBoard[card.slotIndex - 1].GetComponent<CardOnObj>().card);
-            deck.slotsUsed[card.slotIndex - 1] = false;
-            Destroy(deck.cardsOnBoard[card.slotIndex - 1]);
-            deck.cardsOnBoard[card.slotIndex - 1] = null;
+            monstersSlain.Add(Deck.instance.cardsOnBoard[card.slotIndex - 1].GetComponent<CardOnObj>().card);
+            Deck.instance.slotsUsed[card.slotIndex - 1] = false;
+            Destroy(Deck.instance.cardsOnBoard[card.slotIndex - 1]);
+            Deck.instance.cardsOnBoard[card.slotIndex - 1] = null;
         }
         if (rightMonster)
         {
-            monstersSlain.Add(deck.cardsOnBoard[card.slotIndex + 1].GetComponent<CardOnObj>().card);
-            deck.slotsUsed[card.slotIndex + 1] = false;
-            Destroy(deck.cardsOnBoard[card.slotIndex + 1]);
-            deck.cardsOnBoard[card.slotIndex + 1] = null;
+            monstersSlain.Add(Deck.instance.cardsOnBoard[card.slotIndex + 1].GetComponent<CardOnObj>().card);
+            Deck.instance.slotsUsed[card.slotIndex + 1] = false;
+            Destroy(Deck.instance.cardsOnBoard[card.slotIndex + 1]);
+            Deck.instance.cardsOnBoard[card.slotIndex + 1] = null;
         }
 
         monstersSlain.Add(card);
@@ -810,7 +803,7 @@ public class ScoundrelGame : MonoBehaviour
         int numSpotsFilled = 4;
         rageUsed = true;
 
-        foreach(bool spotFilled in deck.slotsUsed)
+        foreach(bool spotFilled in Deck.instance.slotsUsed)
         {
             if(spotFilled == false)
                 numSpotsFilled--;
@@ -828,8 +821,8 @@ public class ScoundrelGame : MonoBehaviour
                 Destroy(obj);
             }
 
-            deck.slotsUsed = new List<bool> {false, false, false, false};
-            deck.cardsOnBoard = new List<GameObject>{null, null,  null, null};
+            Deck.instance.slotsUsed = new List<bool> {false, false, false, false};
+            Deck.instance.cardsOnBoard = new List<GameObject>{null, null,  null, null};
 
             rageButton.GetComponent<Button>().interactable = false;
 
@@ -846,7 +839,7 @@ public class ScoundrelGame : MonoBehaviour
         winLoseText.text = winMessage;
         winLoseText.enabled = true;
         
-        Button[] buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
+        Button[] buttons = FindObjectsByType<Button>();
 
         foreach (Button button in buttons)
         {
@@ -870,7 +863,7 @@ public class ScoundrelGame : MonoBehaviour
     {
         CleanupNewRound();
         AddRandMonsters();
-        deck.FullShuffle();
+        Deck.instance.FullShuffle();
         // NewRoom();
         SetButtonActive(shopButton, false);
         floornum++;
@@ -930,7 +923,7 @@ public class ScoundrelGame : MonoBehaviour
         SetButtonActive(newGameButton, true);
         newGameButton.transform.GetChild(0).GetComponent<TMP_Text>().enabled = true;
 
-        Button[] buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
+        Button[] buttons = FindObjectsByType<Button>();
 
         foreach (Button button in buttons)
         {
@@ -947,7 +940,7 @@ public class ScoundrelGame : MonoBehaviour
             SetButtonActive(newGameButton, false);
             newGameButton.transform.GetChild(0).GetComponent<TMP_Text>().enabled = false;
 
-            Button[] buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
+            Button[] buttons = FindObjectsByType<Button>();
 
             foreach (Button button in buttons)
             {
@@ -957,8 +950,8 @@ public class ScoundrelGame : MonoBehaviour
                     Destroy(button.gameObject);
             }
 
-            deck.slotsUsed = new List<bool> {false, false, false, false};
-            deck.cardsOnBoard = new List<GameObject> {null, null, null, null};
+            Deck.instance.slotsUsed = new List<bool> {false, false, false, false};
+            Deck.instance.cardsOnBoard = new List<GameObject> {null, null, null, null};
 
             
             winLoseText.enabled = false;

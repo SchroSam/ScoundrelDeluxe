@@ -57,7 +57,7 @@ public class ArchToolTip : MonoBehaviour,
     public void OnPointerEnter(PointerEventData eventData)
     {
         #if !UNITY_ANDROID
-        Debug.LogWarning("pointEnter");
+        // Debug.LogWarning("pointEnter");
         RevealTip();
         #endif
     }
@@ -66,7 +66,7 @@ public class ArchToolTip : MonoBehaviour,
     public void OnPointerExit(PointerEventData eventData)
     {
         #if !UNITY_ANDROID
-        Debug.LogWarning("pointExit");
+        // Debug.LogWarning("pointExit");
         ReturnTip();
         #endif
     }
